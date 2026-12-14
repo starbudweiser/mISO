@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+dist/
+mISO.app/
+mISO Dev.app/
+*.xcuserstate
+.DS_Store
+PASSATION_*.md

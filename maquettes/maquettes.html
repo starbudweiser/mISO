@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>mISO — Maquettes comparatives (Socle)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --rr: 18; }
+body {
+  font: 13px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif;
+  background: #0b0b0d;
+  color: #f5f5f7;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 40px;
+}
+button, input { font: inherit; }
+
+/* ---------- barre de contrôle hors-fenêtre ---------- */
+.page-head {
+  padding: 16px 28px 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.page-head h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+.page-head h1 .brand-m { color: #7dd3e8; }
+.page-head .subtitle { color: #98989f; font-size: 12.5px; }
+
+.controls-bar {
+  padding: 8px 28px 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.tabs { display: flex; gap: 6px; }
+.tabs button {
+  background: #232327;
+  color: #f5f5f7;
+  border: 0;
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.tabs button:hover { background: #2c2c31; }
+.tabs button.on { background: #84c2ff; color: #062847; font-weight: 600; }
+
+.seg {
+  display: inline-flex;
+  background: #232327;
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: #98989f;
+  padding: 4px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 140ms ease, color 140ms ease;
+}
+.seg button.on { background: #38383e; color: #f5f5f7; }
+
+.rad-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #98989f;
+  font-size: 12px;
+}
+.rad-tools input[type="range"] { width: 160px; accent-color: #84c2ff; cursor: pointer; }
+.rad-tools output {
+  color: #f5f5f7;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-width: 28px;
+}
+
+.legend {
+  color: #98989f;
+  font-size: 12px;
+  padding: 0 28px 14px;
+  max-width: 1180px;
+}
+
+/* ---------- scène ---------- */
+.stage { padding: 0 28px; overflow-x: auto; }
+
+/* ---------- fenêtre de l'application mISO ---------- */
+.win {
+  width: 1180px;
+  height: 700px;
+  display: grid;
+  grid-template-rows: 36px 1fr;
+  background: var(--bg);
+  color: var(--text);
+  border-radius: var(--r-win);
+  border: var(--win-border);
+  overflow: hidden;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+/* barre de titre compacte 36px */
+.titlebar {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  background: var(--bar-bg);
+  border-bottom: var(--bar-border);
+  user-select: none;
+}
+.lights { display: flex; gap: 7px; align-items: center; }
+.lights i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.lights i:nth-child(1) { background: #ff5f57; }
+.lights i:nth-child(2) { background: #febc2e; }
+.lights i:nth-child(3) { background: #28c840; }
+
+.app-title {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  margin-left: 4px;
+  color: var(--text-strong);
+}
+.app-title .m { color: var(--brand); }
+
+.mode-switch {
+  display: inline-flex;
+  background: var(--ctl);
+  border-radius: var(--r-pill);
+  padding: 2px;
+  gap: 2px;
+  margin-left: 16px;
+}
+.mode-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.mode-switch button.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.bar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--ctl);
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex: none;
+}
+.bar-btn {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: var(--ctl);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  line-height: 1;
+}
+.bar-btn:hover { background: var(--ctl-hover); }
+.bar-btn.icon-only { width: 26px; padding: 0; }
+
+/* corps 3 colonnes */
+.workspace {
+  display: grid;
+  grid-template-columns: 262px 1fr 296px;
+  gap: var(--pane-gap);
+  padding: var(--pane-pad);
+  min-height: 0;
+  background: var(--bg);
+}
+
+/* panneaux */
+.sidebar, .main-pane, .inspector {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.sidebar {
+  background: var(--side-bg);
+  border-radius: var(--r-pane);
+  border: var(--pane-border);
+  padding: 12px;
+  gap: 12px;
+}
+.main-pane {
+  background: var(--main-bg);
+  border-radius: var(--r-pane);
+  border: var(--pane-border);
+  padding: 12px 14px;
+  gap: 10px;
+}
+.inspector {
+  background: var(--side-bg);
+  border-radius: var(--r-pane);
+  border: var(--pane-border);
+  padding: 14px;
+  gap: 12px;
+}
+
+/* filigrane Socle standard uniquement */
+.watermark {
+  display: none;
+  position: absolute;
+  left: -18px;
+  bottom: -24px;
+  width: 260px;
+  height: 260px;
+  pointer-events: none;
+  opacity: 0.045;
+  color: var(--text-strong);
+}
+
+/* titres de section */
+.sec-h {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+/* navigation latérale */
+.nav-list { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-row);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  transition: background 130ms ease;
+}
+.nav-item:hover { background: var(--row-hover); }
+.nav-item.on { background: var(--row-sel); color: var(--text-strong); font-weight: 600; }
+.nav-item .ico-sm {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--text-muted);
+}
+.nav-item.on .ico-sm { color: var(--accent-text); }
+.nav-item .cnt {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--ctl);
+  color: var(--text-muted);
+}
+.nav-item .cnt.ok { background: var(--ok-bg); color: var(--ok-ink); }
+
+/* grille symétrique 2x2 des formats (zéro ligne orpheline) */
+.fmt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.fmt-pill {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-chip);
+  border: 0;
+  background: var(--ctl);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 130ms ease, color 130ms ease;
+}
+.fmt-pill:hover { background: var(--ctl-hover); }
+.fmt-pill.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.fmt-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.fmt-pill.on .fmt-dot { background: var(--on-accent) !important; opacity: 0.7; }
+
+/* zone de dépôt et CTA latéral */
+.dropzone {
+  margin-top: auto;
+  padding: 12px;
+  border-radius: var(--r-card);
+  border: 1.5px dashed var(--border-strong);
+  background: var(--drop-bg);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.dropzone svg { color: var(--accent-text); }
+.dropzone strong { font-size: 12px; color: var(--text-strong); font-weight: 600; }
+.dropzone span { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+
+.side-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.btn {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: var(--ctl);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  line-height: 1;
+  transition: background 130ms ease;
+}
+.btn:hover { background: var(--ctl-hover); }
+.btn.primary { background: var(--cta-bg); color: var(--cta-ink); font-weight: 600; }
+.btn.primary:hover { background: var(--cta-hover); }
+.btn.accent { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.sm { height: 28px; padding: 0 11px; font-size: 12px; }
+
+/* colonne centrale : barre d'outils */
+.main-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.search-box {
+  flex: 1;
+  height: 32px;
+  background: var(--field-bg);
+  border-radius: var(--r-field);
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+.search-box input {
+  border: 0;
+  background: transparent;
+  color: var(--text-strong);
+  width: 100%;
+  outline: none;
+  font-size: 12.5px;
+}
+.search-box input::placeholder { color: var(--text-muted); }
+
+/* liste des images */
+.img-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--list-gap);
+  overflow-y: auto;
+  min-height: 0;
+}
+.img-row {
+  display: grid;
+  grid-template-columns: 38px 1fr auto auto;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 11px;
+  border-radius: var(--r-card);
+  background: var(--card-bg);
+  border: var(--card-border);
+  cursor: pointer;
+  transition: background 130ms ease;
+}
+.img-row:hover { background: var(--row-hover); }
+.img-row.selected { background: var(--row-sel); }
+
+.fmt-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-tile);
+  display: grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  flex: none;
+}
+
+.row-info { min-width: 0; }
+.row-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.row-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row-meta {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; }
+
+.state-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0 9px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+.state-tag.mounted { background: var(--ok-bg); color: var(--ok-ink); min-width: 74px; }
+.state-tag.idle { background: var(--ctl); color: var(--text-muted); }
+.state-tag.enc { background: var(--warn-bg); color: var(--warn-ink); height: 20px; padding: 0 7px; font-size: 10.5px; }
+
+.row-size {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 62px;
+}
+.row-act {
+  min-width: 74px;
+  display: flex;
+  justify-content: flex-end;
+}
+.row-act .btn.sm { min-width: 74px; height: 26px; }
+
+/* pied de liste */
+.main-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: var(--foot-border);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.main-foot span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* colonne droite : inspecteur */
+.insp-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.insp-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-tile);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  flex: none;
+}
+.insp-titles { min-width: 0; }
+.insp-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.insp-path {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.insp-card {
+  background: var(--inner-bg);
+  border: var(--card-border);
+  border-radius: var(--r-card);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.kv-row span { color: var(--text-muted); }
+.kv-row strong {
+  color: var(--text-strong);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 165px;
+}
+.kv-row strong.accent { color: var(--accent-text); }
+
+.part-list { display: flex; flex-direction: column; gap: 6px; }
+.part-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 9px;
+  border-radius: var(--r-row);
+  background: var(--ctl);
+  font-size: 11.5px;
+}
+.part-item b { color: var(--text-strong); font-weight: 600; display: block; }
+.part-item small { color: var(--text-muted); font-size: 10.5px; }
+
+.insp-actions {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.insp-actions .btn { height: 32px; font-size: 11.5px; padding: 0 8px; }
+.insp-actions .btn.full { grid-column: 1 / -1; height: 34px; font-size: 12.5px; }
+
+/* =====================================================================
+   1. FLAT ROUND DESIGN (pastel, mat, arrondi réglable, sombre & sable)
+   ===================================================================== */
+[data-d="round"] {
+  --r-win: calc(var(--rr) * 0.75px + 6px);
+  --r-pane: calc(var(--rr) * 0.7px);
+  --r-card: calc(var(--rr) * 0.65px);
+  --r-row: calc(var(--rr) * 0.55px);
+  --r-btn: calc(var(--rr) * 0.5px);
+  --r-chip: calc(var(--rr) * 0.9px);
+  --r-field: 999px;
+  --r-pill: 999px;
+  --r-tile: calc(var(--rr) * 0.55px + 2px);
+  --pane-gap: 8px;
+  --pane-pad: 8px;
+  --list-gap: 6px;
+}
+[data-d="round"][data-th="sombre"] {
+  --bg: #131316;
+  --bar-bg: #131316;
+  --bar-border: 0;
+  --side-bg: #232327;
+  --main-bg: #1c1c1f;
+  --card-bg: #232327;
+  --inner-bg: #1c1c1f;
+  --drop-bg: #1c1c1f;
+  --ctl: #2c2c31;
+  --ctl-hover: #36363c;
+  --field-bg: #232327;
+  --row-hover: #2c2c31;
+  --row-sel: #35353a;
+  --pane-border: 0.5px solid rgba(255,255,255,.08);
+  --card-border: 0.5px solid rgba(255,255,255,.06);
+  --win-border: 0.5px solid rgba(255,255,255,.12);
+  --border-strong: rgba(255,255,255,.16);
+  --foot-border: 0.5px solid rgba(255,255,255,.08);
+  --text-strong: #ffffff;
+  --text: #f5f5f7;
+  --text-muted: #98989f;
+  --brand: #7dd3e8;
+  --accent: #84c2ff;
+  --on-accent: #062847;
+  --accent-text: #84c2ff;
+  --cta-bg: #84c2ff;
+  --cta-hover: #9cceff;
+  --cta-ink: #062847;
+  --ok: #8ee6ad;
+  --ok-bg: #2c2c31;
+  --ok-ink: #8ee6ad;
+  --warn-bg: #2c2c31;
+  --warn-ink: #f9cf87;
+  /* tuiles pastel pleines en Flat Round */
+  --t-iso-bg: #7dd3e8; --t-iso-ink: #092c36;
+  --t-cue-bg: #b8a9ff; --t-cue-ink: #20164d;
+  --t-dmg-bg: #8ee6ad; --t-dmg-ink: #0e331c;
+  --t-img-bg: #f9cf87; --t-img-ink: #422804;
+  --t-vm-bg:  #e2a8f8; --t-vm-ink:  #381147;
+  --t-chd-bg: #f79d9d; --t-chd-ink: #4a1010;
+}
+[data-d="round"][data-th="clair"] {
+  --bg: #ece3d0;
+  --bar-bg: #ece3d0;
+  --bar-border: 0;
+  --side-bg: #f7f1e3;
+  --main-bg: #f7f1e3;
+  --card-bg: #efe7d3;
+  --inner-bg: #ece3d0;
+  --drop-bg: #efe7d3;
+  --ctl: #e1d6bd;
+  --ctl-hover: #d8cbae;
+  --field-bg: #e6dcc4;
+  --row-hover: #e6dbc0;
+  --row-sel: #dbcdae;
+  --pane-border: 0.5px solid rgba(43,38,25,.13);
+  --card-border: 0.5px solid rgba(43,38,25,.09);
+  --win-border: 0.5px solid rgba(43,38,25,.18);
+  --border-strong: rgba(43,38,25,.24);
+  --foot-border: 0.5px solid rgba(43,38,25,.12);
+  --text-strong: #1c180e;
+  --text: #2b2619;
+  --text-muted: #5c533d;
+  --brand: #0e7490;
+  --accent: #e78a4e;
+  --on-accent: #1c180e;
+  --accent-text: #a8501c;
+  --cta-bg: #e78a4e;
+  --cta-hover: #dc7c3e;
+  --cta-ink: #1c180e;
+  --ok: #276038;
+  --ok-bg: #8ee6ad;
+  --ok-ink: #0e331c;
+  --warn-bg: #f9cf87;
+  --warn-ink: #422804;
+  --t-iso-bg: #7dd3e8; --t-iso-ink: #092c36;
+  --t-cue-bg: #b8a9ff; --t-cue-ink: #20164d;
+  --t-dmg-bg: #8ee6ad; --t-dmg-ink: #0e331c;
+  --t-img-bg: #f9cf87; --t-img-ink: #422804;
+  --t-vm-bg:  #e2a8f8; --t-vm-ink:  #381147;
+  --t-chd-bg: #f79d9d; --t-chd-ink: #4a1010;
+}
+
+/* =====================================================================
+   2. FLAT MAT DESIGN (natif macOS mat, filets 0.5px, accent système)
+   ===================================================================== */
+[data-d="mat"] {
+  --r-win: 14px;
+  --r-pane: 12px;
+  --r-card: 10px;
+  --r-row: 8px;
+  --r-btn: 999px;
+  --r-chip: 999px;
+  --r-field: 999px;
+  --r-pill: 999px;
+  --r-tile: 10px;
+  --pane-gap: 8px;
+  --pane-pad: 8px;
+  --list-gap: 5px;
+}
+[data-d="mat"][data-th="sombre"] {
+  --bg: #131316;
+  --bar-bg: #131316;
+  --bar-border: 0;
+  --side-bg: #232327;
+  --main-bg: #1c1c1f;
+  --card-bg: #232327;
+  --inner-bg: #1c1c1f;
+  --drop-bg: #1c1c1f;
+  --ctl: rgba(255,255,255,.08);
+  --ctl-hover: rgba(255,255,255,.13);
+  --field-bg: rgba(255,255,255,.07);
+  --row-hover: rgba(255,255,255,.08);
+  --row-sel: rgba(255,255,255,.15);
+  --pane-border: 0.5px solid rgba(255,255,255,.09);
+  --card-border: 0.5px solid rgba(255,255,255,.07);
+  --win-border: 0.5px solid rgba(255,255,255,.12);
+  --border-strong: rgba(255,255,255,.18);
+  --foot-border: 0.5px solid rgba(255,255,255,.09);
+  --text-strong: #ffffff;
+  --text: #f5f5f7;
+  --text-muted: rgba(235,235,245,.62);
+  --brand: #56ccf2;
+  --accent: #0a84ff;
+  --on-accent: #ffffff;
+  --accent-text: #409cff;
+  --cta-bg: #0a84ff;
+  --cta-hover: #2191ff;
+  --cta-ink: #ffffff;
+  --ok: #30d158;
+  --ok-bg: rgba(48,209,88,.16);
+  --ok-ink: #30d158;
+  --warn-bg: rgba(255,159,10,.16);
+  --warn-ink: #ff9f0a;
+  --t-iso-bg: #2c2c31; --t-iso-ink: #f5f5f7;
+  --t-cue-bg: #2c2c31; --t-cue-ink: #f5f5f7;
+  --t-dmg-bg: #2c2c31; --t-dmg-ink: #f5f5f7;
+  --t-img-bg: #2c2c31; --t-img-ink: #f5f5f7;
+  --t-vm-bg:  #2c2c31; --t-vm-ink:  #f5f5f7;
+  --t-chd-bg: #2c2c31; --t-chd-ink: #f5f5f7;
+}
+[data-d="mat"][data-th="clair"] {
+  --bg: #ece3d0;
+  --bar-bg: #ece3d0;
+  --bar-border: 0;
+  --side-bg: #f7f1e3;
+  --main-bg: #f7f1e3;
+  --card-bg: #efe7d3;
+  --inner-bg: #ece3d0;
+  --drop-bg: #efe7d3;
+  --ctl: rgba(43,38,25,.07);
+  --ctl-hover: rgba(43,38,25,.12);
+  --field-bg: rgba(43,38,25,.06);
+  --row-hover: rgba(43,38,25,.06);
+  --row-sel: rgba(43,38,25,.12);
+  --pane-border: 0.5px solid rgba(43,38,25,.13);
+  --card-border: 0.5px solid rgba(43,38,25,.10);
+  --win-border: 0.5px solid rgba(43,38,25,.18);
+  --border-strong: rgba(43,38,25,.24);
+  --foot-border: 0.5px solid rgba(43,38,25,.13);
+  --text-strong: #1c180e;
+  --text: #2b2619;
+  --text-muted: #5c533d;
+  --brand: #0e7490;
+  --accent: #007aff;
+  --on-accent: #ffffff;
+  --accent-text: #0066d6;
+  --cta-bg: #007aff;
+  --cta-hover: #006be0;
+  --cta-ink: #ffffff;
+  --ok: #276038;
+  --ok-bg: #d9e6c9;
+  --ok-ink: #1f4a2c;
+  --warn-bg: #f3e0b4;
+  --warn-ink: #764b06;
+  --t-iso-bg: #e1d6bd; --t-iso-ink: #2b2619;
+  --t-cue-bg: #e1d6bd; --t-cue-ink: #2b2619;
+  --t-dmg-bg: #e1d6bd; --t-dmg-ink: #2b2619;
+  --t-img-bg: #e1d6bd; --t-img-ink: #2b2619;
+  --t-vm-bg:  #e1d6bd; --t-vm-ink:  #2b2619;
+  --t-chd-bg: #e1d6bd; --t-chd-ink: #2b2619;
+}
+
+/* =====================================================================
+   3. SOCLE STANDARD (plat, dense, filets 1px, bouton action ambre)
+   ===================================================================== */
+[data-d="socle"] {
+  --r-win: 8px;
+  --r-pane: 0px;
+  --r-card: 4px;
+  --r-row: 4px;
+  --r-btn: 4px;
+  --r-chip: 4px;
+  --r-field: 0px;
+  --r-pill: 4px;
+  --r-tile: 4px;
+  --pane-gap: 0px;
+  --pane-pad: 0px;
+  --list-gap: 4px;
+  font-size: 12.5px;
+}
+[data-d="socle"] .watermark { display: block; }
+[data-d="socle"] .sidebar { border-right: 1px solid var(--border); border-top: 0; border-bottom: 0; border-left: 0; }
+[data-d="socle"] .main-pane { border: 0; }
+[data-d="socle"] .inspector { border-left: 1px solid var(--border); border-top: 0; border-bottom: 0; border-right: 0; }
+[data-d="socle"] .img-row { padding: 7px 10px; }
+[data-d="socle"] .fmt-badge { width: 34px; height: 34px; }
+[data-d="socle"] .btn.primary { text-transform: uppercase; letter-spacing: 0.04em; font-size: 12px; }
+
+[data-d="socle"][data-th="sombre"] {
+  --bg: #131316;
+  --bar-bg: #232327;
+  --bar-border: 1px solid #303035;
+  --side-bg: #1c1c1f;
+  --main-bg: #131316;
+  --card-bg: #1c1c1f;
+  --inner-bg: #131316;
+  --drop-bg: #101013;
+  --ctl: #2c2c31;
+  --ctl-hover: #38383e;
+  --field-bg: #0c0c0e;
+  --row-hover: #2c2c31;
+  --row-sel: #35353a;
+  --border: #303035;
+  --pane-border: none;
+  --card-border: 1px solid #303035;
+  --win-border: 1px solid #303035;
+  --border-strong: #404046;
+  --foot-border: 1px solid #303035;
+  --text-strong: #ffffff;
+  --text: #f5f5f7;
+  --text-muted: #98989f;
+  --brand: #38bdf8;
+  --accent: #0369a1;
+  --on-accent: #ffffff;
+  --accent-text: #409cff;
+  --cta-bg: #fbbf24;
+  --cta-hover: #f59e0b;
+  --cta-ink: #1a1a1a;
+  --ok: #30d158;
+  --ok-bg: #14391f;
+  --ok-ink: #86efac;
+  --warn-bg: #3f2a0c;
+  --warn-ink: #fde68a;
+  --t-iso-bg: #2c2c31; --t-iso-ink: #409cff;
+  --t-cue-bg: #2c2c31; --t-cue-ink: #409cff;
+  --t-dmg-bg: #2c2c31; --t-dmg-ink: #86efac;
+  --t-img-bg: #2c2c31; --t-img-ink: #fde68a;
+  --t-vm-bg:  #2c2c31; --t-vm-ink:  #bae6fd;
+  --t-chd-bg: #2c2c31; --t-chd-ink: #f5f5f7;
+}
+[data-d="socle"][data-th="clair"] {
+  --bg: #ece3d0;
+  --bar-bg: #f7f1e3;
+  --bar-border: 1px solid #d6c9ab;
+  --side-bg: #f7f1e3;
+  --main-bg: #ece3d0;
+  --card-bg: #f7f1e3;
+  --inner-bg: #ece3d0;
+  --drop-bg: #e6dcc4;
+  --ctl: #e1d6bd;
+  --ctl-hover: #d8cbae;
+  --field-bg: #e6dcc4;
+  --row-hover: #e6dbc0;
+  --row-sel: #dbcdae;
+  --border: #d6c9ab;
+  --pane-border: none;
+  --card-border: 1px solid #d6c9ab;
+  --win-border: 1px solid #c0b08c;
+  --border-strong: #c0b08c;
+  --foot-border: 1px solid #d6c9ab;
+  --text-strong: #1c180e;
+  --text: #2b2619;
+  --text-muted: #5c533d;
+  --brand: #0e7490;
+  --accent: #0369a1;
+  --on-accent: #ffffff;
+  --accent-text: #035a87;
+  --cta-bg: #fbbf24;
+  --cta-hover: #f59e0b;
+  --cta-ink: #1a1a1a;
+  --ok: #276038;
+  --ok-bg: #d9e6c9;
+  --ok-ink: #1f4a2c;
+  --warn-bg: #f3e0b4;
+  --warn-ink: #5e3a05;
+  --t-iso-bg: #e1d6bd; --t-iso-ink: #035a87;
+  --t-cue-bg: #e1d6bd; --t-cue-ink: #035a87;
+  --t-dmg-bg: #e1d6bd; --t-dmg-ink: #1f4a2c;
+  --t-img-bg: #e1d6bd; --t-img-ink: #5e3a05;
+  --t-vm-bg:  #e1d6bd; --t-vm-ink:  #035a87;
+  --t-chd-bg: #e1d6bd; --t-chd-ink: #2b2619;
+}
+
+/* couleurs de tuiles par type */
+.t-iso { background: var(--t-iso-bg); color: var(--t-iso-ink); }
+.t-cue { background: var(--t-cue-bg); color: var(--t-cue-ink); }
+.t-dmg { background: var(--t-dmg-bg); color: var(--t-dmg-ink); }
+.t-img { background: var(--t-img-bg); color: var(--t-img-ink); }
+.t-vm  { background: var(--t-vm-bg);  color: var(--t-vm-ink); }
+.t-chd { background: var(--t-chd-bg); color: var(--t-chd-ink); }
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1><span class="brand-m">m</span>ISO — Maquettes comparatives</h1>
+  <span class="subtitle">Écran principal dans les trois designs de Socle · montage, création, conversion et inspection d'images disque</span>
+</header>
+
+<div class="controls-bar">
+  <nav class="tabs" id="tabs" aria-label="Choix du design">
+    <button data-d="round" class="on">Flat Round</button>
+    <button data-d="mat">Flat Mat</button>
+    <button data-d="socle">Socle standard</button>
+  </nav>
+
+  <div class="seg" id="theme-seg" aria-label="Thème">
+    <button data-th="sombre" class="on">Sombre</button>
+    <button data-th="clair">Clair (sable)</button>
+  </div>
+
+  <div class="rad-tools" id="rad-tools">
+    <label for="rr">Arrondis</label>
+    <input type="range" id="rr" min="0" max="32" value="18">
+    <output id="rrv">18</output>
+    <div class="seg" id="presets">
+      <button data-v="0">Carré</button>
+      <button data-v="10">Doux</button>
+      <button data-v="18" class="on">Rond</button>
+      <button data-v="28">Très rond</button>
+    </div>
+  </div>
+</div>
+
+<p class="legend" id="legend"></p>
+
+<main class="stage">
+  <div class="win" id="win" data-d="round" data-th="sombre">
+
+    <!-- Barre de titre compacte 36px -->
+    <div class="titlebar">
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="app-title"><span class="m">m</span>ISO</div>
+
+      <div class="mode-switch" id="modes">
+        <button class="on" data-m="lib">Bibliothèque</button>
+        <button data-m="create">Créer</button>
+        <button data-m="convert">Convertir</button>
+      </div>
+
+      <div class="bar-right">
+        <span class="status-pill"><span class="status-dot"></span>3 montées · 18,4 Go</span>
+        <button class="bar-btn" type="button">Ouvrir…</button>
+        <button class="bar-btn icon-only" type="button" title="Réglages" aria-label="Réglages">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <line x1="2" y1="5" x2="14" y2="5"/><circle cx="6" cy="5" r="2" fill="var(--ctl)"/>
+            <line x1="2" y1="11" x2="14" y2="11"/><circle cx="10.5" cy="11" r="2" fill="var(--ctl)"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Corps 3 colonnes -->
+    <div class="workspace">
+
+      <!-- Colonne gauche -->
+      <aside class="sidebar">
+        <!-- Filigrane disque (Socle standard uniquement) -->
+        <svg class="watermark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="8"/>
+          <circle cx="50" cy="50" r="14" stroke="currentColor" stroke-width="6"/>
+          <path d="M50 18 A32 32 0 0 1 82 50" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+
+        <div>
+          <div class="sec-h">Images disque</div>
+          <div class="nav-list" id="nav-list">
+            <button class="nav-item on" data-f="all" type="button">
+              <span class="ico-sm">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/></svg>
+              </span>
+              <span>Toutes les images</span>
+              <span class="cnt">7</span>
+            </button>
+            <button class="nav-item" data-f="mounted" type="button">
+              <span class="ico-sm">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v7M5 6l3-3 3 3M3 13h10"/></svg>
+              </span>
+              <span>Montées</span>
+              <span class="cnt ok">3</span>
+            </button>
+            <button class="nav-item" data-f="pinned" type="button">
+              <span class="ico-sm">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2.5l1.7 3.4 3.8.6-2.7 2.6.6 3.8L8 11.1l-3.4 1.8.6-3.8L2.5 6.5l3.8-.6z"/></svg>
+              </span>
+              <span>Épinglées</span>
+              <span class="cnt">3</span>
+            </button>
+            <button class="nav-item" data-f="recent" type="button">
+              <span class="ico-sm">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.5"/></svg>
+              </span>
+              <span>Récentes</span>
+              <span class="cnt">5</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-h">Familles de formats</div>
+          <div class="fmt-grid" id="fmt-grid">
+            <button class="fmt-pill" data-cat="iso" type="button"><span class="fmt-dot" style="background:#7dd3e8"></span>ISO · UDF</button>
+            <button class="fmt-pill" data-cat="dmg" type="button"><span class="fmt-dot" style="background:#8ee6ad"></span>DMG · CDR</button>
+            <button class="fmt-pill" data-cat="cue" type="button"><span class="fmt-dot" style="background:#b8a9ff"></span>CUE · BIN</button>
+            <button class="fmt-pill" data-cat="vm"  type="button"><span class="fmt-dot" style="background:#e2a8f8"></span>IMG · VM</button>
+          </div>
+        </div>
+
+        <div class="dropzone">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="2.2"/><path d="M10 2.5V5M10 15v2.5"/>
+          </svg>
+          <strong>Déposez une image ou un dossier</strong>
+          <span>Image disque → montage immédiat<br>Dossier / fichiers → nouvelle image</span>
+        </div>
+
+        <div class="side-actions">
+          <button class="btn primary" type="button">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+            Créer une image
+          </button>
+          <button class="btn" type="button">Monter un fichier…</button>
+        </div>
+      </aside>
+
+      <!-- Colonne centrale -->
+      <section class="main-pane">
+        <div class="main-toolbar">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.8"/><path d="M11 11l3 3"/></svg>
+            <input type="text" id="search" placeholder="Rechercher par nom, format (.ISO, .CUE, .DMG, .CHD…) ou volume">
+          </div>
+          <button class="btn sm" type="button">Tout éjecter (3)</button>
+        </div>
+
+        <div class="img-list" id="img-list"></div>
+
+        <footer class="main-foot">
+          <span id="foot-count">7 images · 3 montées</span>
+          <span>18 formats : .ISO · .DMG · .IMG · .CUE · .MDF · .NRG · .VHD · .QCOW2 · .CHD…</span>
+        </footer>
+      </section>
+
+      <!-- Colonne droite : inspecteur -->
+      <aside class="inspector" id="inspector"></aside>
+
+    </div>
+  </div>
+</main>
+
+<script>
+const IMAGES = [
+  {
+    id: 'ubuntu',
+    name: 'Ubuntu-24.04.2-desktop-arm64.iso',
+    ext: 'ISO',
+    cls: 't-iso',
+    cat: 'iso',
+    mounted: true,
+    pinned: true,
+    recent: true,
+    size: '3,12 Go',
+    fs: 'ISO 9660 + UDF 1.02',
+    mode: 'Lecture seule',
+    mountPoint: '/Volumes/Ubuntu 24.04 ARM64',
+    path: '~/Images Disque/Linux/Ubuntu-24.04.2-desktop-arm64.iso',
+    sha: '8f3c91a2…4e7d',
+    note: 'Hybride UEFI / GPT',
+    parts: [
+      { label: 'EFI System', detail: 'FAT32 · Amorçable', size: '4,8 Mo' },
+      { label: 'Ubuntu 24.04 ARM64', detail: 'ISO 9660 · Rock Ridge', size: '3,11 Go' }
+    ]
+  },
+  {
+    id: 'gt2',
+    name: 'GranTurismo2-Simulation-Disc2.cue',
+    ext: 'CUE',
+    cls: 't-cue',
+    cat: 'cue',
+    mounted: true,
+    pinned: true,
+    recent: true,
+    size: '684 Mo',
+    fs: 'ISO 9660 + 2 pistes audio',
+    mode: 'Lecture seule (virtuel)',
+    mountPoint: '/Volumes/GT2_SIM_D2',
+    path: '/Volumes/OWC 6To/Archives/PS1/GranTurismo2-Simulation-Disc2.cue',
+    sha: '4a12b8f0…c913',
+    note: 'CUE/BIN multi-pistes · MODE2/2352',
+    parts: [
+      { label: 'Piste 01 — Données', detail: 'MODE2/2352 · ISO 9660', size: '612 Mo' },
+      { label: 'Piste 02 — Audio CDDA', detail: 'PCM 44,1 kHz stéréo', size: '72 Mo' }
+    ]
+  },
+  {
+    id: 'studio',
+    name: 'Sauvegarde-Studio-2026.dmg',
+    ext: 'DMG',
+    cls: 't-dmg',
+    cat: 'dmg',
+    mounted: true,
+    pinned: true,
+    recent: true,
+    encrypted: true,
+    size: '14,6 Go',
+    fs: 'APFS · Chiffrée AES-256',
+    mode: 'Lecture / Écriture',
+    mountPoint: '/Volumes/Studio 2026',
+    path: '~/Documents/Coffres/Sauvegarde-Studio-2026.dmg',
+    sha: 'e77109dc…108b',
+    note: 'UDRW · Chiffrement matériel',
+    parts: [
+      { label: 'Conteneur APFS', detail: 'AES-256 · Trousseau macOS', size: '14,6 Go' }
+    ]
+  },
+  {
+    id: 'win11',
+    name: 'Windows11-24H2-ARM64-FR.iso',
+    ext: 'ISO',
+    cls: 't-iso',
+    cat: 'iso',
+    mounted: false,
+    pinned: false,
+    recent: true,
+    size: '5,48 Go',
+    fs: 'UDF 2.50',
+    mode: 'Non montée',
+    mountPoint: '—',
+    path: '~/Images Disque/Windows/Windows11-24H2-ARM64-FR.iso',
+    sha: '91bc302e…a45f',
+    note: 'Image système amorçable UEFI',
+    parts: [
+      { label: 'CCCOMA_ARM64FRE_FR-FR', detail: 'UDF 2.50 · 2 148 fichiers', size: '5,48 Go' }
+    ]
+  },
+  {
+    id: 'toast',
+    name: 'Archive-MacOS9-Utilitaires.toast',
+    ext: 'CDR',
+    cls: 't-dmg',
+    cat: 'dmg',
+    mounted: false,
+    pinned: false,
+    recent: false,
+    size: '612 Mo',
+    fs: 'HFS+ · Roxio Toast',
+    mode: 'Non montée',
+    mountPoint: '—',
+    path: '/Volumes/OWC 6To/Archives/Mac/Archive-MacOS9-Utilitaires.toast',
+    sha: '33d9f01b…72a1',
+    note: 'Compatible montage direct',
+    parts: [
+      { label: 'MacOS9 Utilitaires', detail: 'HFS+ standard', size: '612 Mo' }
+    ]
+  },
+  {
+    id: 'chd',
+    name: 'SonicAdventure2-PAL.chd',
+    ext: 'CHD',
+    cls: 't-chd',
+    cat: 'vm',
+    mounted: false,
+    pinned: false,
+    recent: true,
+    size: '920 Mo',
+    fs: 'CHD v5 · Compression LZMA',
+    mode: 'Non montée',
+    mountPoint: '—',
+    path: '/Volumes/OWC 6To/Archives/Dreamcast/SonicAdventure2-PAL.chd',
+    sha: '6c440a8e…5519',
+    note: 'Décompression transparente au montage',
+    parts: [
+      { label: 'GD-ROM · 3 pistes', detail: 'Données + piste audio', size: '920 Mo' }
+    ]
+  },
+  {
+    id: 'qcow',
+    name: 'Debian13-Serveur-Lab.qcow2',
+    ext: 'VM',
+    cls: 't-vm',
+    cat: 'vm',
+    mounted: false,
+    pinned: false,
+    recent: false,
+    size: '8,20 Go',
+    fs: 'QCOW2 · ext4 / GPT',
+    mode: 'Non montée',
+    mountPoint: '—',
+    path: '~/Machines/Debian13-Serveur-Lab.qcow2',
+    sha: '1b8e732c…9f20',
+    note: 'Disque virtuel QEMU · allocation dynamique',
+    parts: [
+      { label: 'EFI / boot', detail: 'FAT32 · 512 Mo', size: '512 Mo' },
+      { label: 'debian-root', detail: 'ext4 · 7,69 Go utilisés', size: '7,69 Go' }
+    ]
+  }
+];
+
+let selectedId = 'ubuntu';
+let navFilter = 'all';
+let activeCat = null;
+
+const win = document.getElementById('win');
+const listEl = document.getElementById('img-list');
+const inspEl = document.getElementById('inspector');
+const footCount = document.getElementById('foot-count');
+const searchEl = document.getElementById('search');
+const rr = document.getElementById('rr');
+const rrv = document.getElementById('rrv');
+const radTools = document.getElementById('rad-tools');
+const legend = document.getElementById('legend');
+
+const LEGENDS = {
+  round: 'Flat Round : surfaces mates, arrondis réglables et palette pastel (bleu pastel en sombre, orange sable en clair). Aucune bordure colorée sur les éléments sélectionnés.',
+  mat: 'Flat Mat : apparence native macOS en surfaces mates opaques, filets de 0,5 px et accent bleu système, en sombre comme en clair sable.',
+  socle: 'Socle standard : outil plat et dense, filets de 1 px, zones de saisie à angles droits, bouton principal ambre et filigrane discret en barre latérale.'
+};
+
+function renderList() {
+  const q = searchEl.value.trim().toLowerCase();
+  const rows = IMAGES.filter(img => {
+    if (navFilter === 'mounted' && !img.mounted) return false;
+    if (navFilter === 'pinned' && !img.pinned) return false;
+    if (navFilter === 'recent' && !img.recent) return false;
+    if (activeCat && img.cat !== activeCat) return false;
+    if (q && !(`${img.name} ${img.ext} ${img.fs} ${img.mountPoint}`).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (!rows.some(r => r.id === selectedId) && rows.length) selectedId = rows[0].id;
+
+  listEl.innerHTML = rows.map(img => `
+    <div class="img-row ${img.id === selectedId ? 'selected' : ''}" data-id="${img.id}">
+      <div class="fmt-badge ${img.cls}">${img.ext}</div>
+      <div class="row-info">
+        <div class="row-title">
+          <span class="row-name">${img.name}</span>
+          ${img.encrypted ? '<span class="state-tag enc">Chiffrée</span>' : ''}
+        </div>
+        <div class="row-meta">${img.fs} · ${img.mounted ? `<span class="mono">${img.mountPoint}</span>` : img.note}</div>
+      </div>
+      <div class="row-size">${img.size}</div>
+      <div class="row-act">
+        ${img.mounted
+          ? '<span class="state-tag mounted">Montée</span>'
+          : '<button class="btn sm" type="button" data-mount="' + img.id + '">Monter</button>'
+        }
+      </div>
+    </div>
+  `).join('');
+
+  const mCount = rows.filter(r => r.mounted).length;
+  footCount.textContent = `${rows.length} image${rows.length > 1 ? 's' : ''} · ${mCount} montée${mCount > 1 ? 's' : ''}`;
+
+  listEl.querySelectorAll('.img-row').forEach(el => {
+    el.addEventListener('click', () => {
+      selectedId = el.dataset.id;
+      renderList();
+      renderInspector();
+    });
+  });
+
+  listEl.querySelectorAll('[data-mount]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const target = IMAGES.find(i => i.id === btn.dataset.mount);
+      if (target) {
+        target.mounted = true;
+        target.mode = 'Lecture seule';
+        target.mountPoint = '/Volumes/' + target.name.replace(/\.[^.]+$/, '').slice(0, 18);
+        renderList();
+        renderInspector();
+      }
+    });
+  });
+}
+
+function renderInspector() {
+  const img = IMAGES.find(i => i.id === selectedId) || IMAGES[0];
+  inspEl.innerHTML = `
+    <div class="insp-head">
+      <div class="insp-tile ${img.cls}">${img.ext}</div>
+      <div class="insp-titles">
+        <div class="insp-name" title="${img.name}">${img.name}</div>
+        <div class="insp-path mono" title="${img.path}">${img.path}</div>
+      </div>
+    </div>
+
+    <div class="insp-card">
+      <div class="kv-row"><span>État</span><strong>${img.mounted ? 'Montée' : 'Non montée'}</strong></div>
+      <div class="kv-row"><span>Format</span><strong>.${img.ext} · ${img.fs}</strong></div>
+      <div class="kv-row"><span>Taille</span><strong class="accent">${img.size}</strong></div>
+      <div class="kv-row"><span>Accès</span><strong>${img.mode}</strong></div>
+      <div class="kv-row"><span>Volume</span><strong class="mono">${img.mountPoint}</strong></div>
+      <div class="kv-row"><span>SHA-256</span><strong class="mono">${img.sha}</strong></div>
+    </div>
+
+    <div>
+      <div class="sec-h">Partitions et pistes (${img.parts.length})</div>
+      <div class="part-list">
+        ${img.parts.map(p => `
+          <div class="part-item">
+            <div><b>${p.label}</b><small>${p.detail}</small></div>
+            <span>${p.size}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="insp-actions">
+      <button class="btn full ${img.mounted ? '' : 'accent'}" type="button" id="insp-toggle">
+        ${img.mounted ? 'Éjecter le volume' : 'Monter l’image'}
+      </button>
+      <button class="btn" type="button">Ouvrir Finder</button>
+      <button class="btn" type="button">Convertir…</button>
+      <button class="btn" type="button">Vérifier SHA</button>
+      <button class="btn" type="button">Extraire…</button>
+    </div>
+  `;
+
+  document.getElementById('insp-toggle').addEventListener('click', () => {
+    img.mounted = !img.mounted;
+    img.mode = img.mounted ? 'Lecture seule' : 'Non montée';
+    img.mountPoint = img.mounted ? '/Volumes/' + img.name.replace(/\.[^.]+$/, '').slice(0, 18) : '—';
+    renderList();
+    renderInspector();
+  });
+}
+
+function setDesign(d) {
+  win.dataset.d = d;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.d === d));
+  radTools.style.display = d === 'round' ? 'inline-flex' : 'none';
+  legend.textContent = LEGENDS[d];
+}
+
+function setRadius(v) {
+  document.documentElement.style.setProperty('--rr', v);
+  win.style.setProperty('--rr', v);
+  rr.value = v;
+  rrv.textContent = v;
+  document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', +b.dataset.v === +v));
+}
+
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => setDesign(b.dataset.d)));
+document.querySelectorAll('#theme-seg button').forEach(b => b.addEventListener('click', () => {
+  win.dataset.th = b.dataset.th;
+  document.querySelectorAll('#theme-seg button').forEach(x => x.classList.toggle('on', x === b));
+}));
+rr.addEventListener('input', () => setRadius(rr.value));
+document.querySelectorAll('#presets button').forEach(b => b.addEventListener('click', () => setRadius(b.dataset.v)));
+
+document.querySelectorAll('#nav-list .nav-item').forEach(b => b.addEventListener('click', () => {
+  navFilter = b.dataset.f;
+  document.querySelectorAll('#nav-list .nav-item').forEach(x => x.classList.toggle('on', x === b));
+  renderList();
+  renderInspector();
+}));
+
+document.querySelectorAll('#fmt-grid .fmt-pill').forEach(b => b.addEventListener('click', () => {
+  const cat = b.dataset.cat;
+  activeCat = activeCat === cat ? null : cat;
+  document.querySelectorAll('#fmt-grid .fmt-pill').forEach(x => x.classList.toggle('on', x.dataset.cat === activeCat));
+  renderList();
+  renderInspector();
+}));
+
+document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x === b));
+}));
+
+searchEl.addEventListener('input', renderList);
+
+setDesign('round');
+setRadius(18);
+renderList();
+renderInspector();
+</script>
+</body>
+</html>
