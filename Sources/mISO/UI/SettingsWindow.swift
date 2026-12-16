@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import mISOCore
 import SwiftUI
 
@@ -7,28 +8,34 @@ import SwiftUI
 final class SettingsWindowController {
     static let shared = SettingsWindowController()
     private var window: NSWindow?
+    private var zoomWatch: AnyCancellable?
 
     func show(silent: Bool = false) {
         if window == nil {
-            let view = SettingsView(state: AppState.shared)
-            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 785), styleMask: [.titled, .closable], backing: .buffered, defer: false)
-            w.title = L("set.title")
+            let w = ZoomableWindow(contentRect: NSRect(x: 0, y: 0, width: 700, height: 785), styleMask: [.titled, .closable], backing: .buffered, defer: false)
             w.isReleasedWhenClosed = false
-            w.applyAppBackground()
-            let hosting = NSHostingView(rootView: view)
+            let hosting = NSHostingView(rootView: LookRoot { SettingsView(state: AppState.shared) })
             hosting.sizingOptions = []
-            hosting.frame = NSRect(x: 0, y: 0, width: 700, height: 785)
             hosting.autoresizingMask = [.width, .height]
             w.contentView = hosting
-            w.setContentSize(NSSize(width: 700, height: 785))
             window = w
+            zoomWatch = LookPrefs.shared.$zoom.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] z in self?.fit(CGFloat(z)) }
         }
         guard let window else { return }
         window.title = L("set.title")
         window.applyAppBackground()
+        fit(CGFloat(LookPrefs.shared.zoom))
         AppState.shared.refreshEngines()
         window.updaterCenter()
         window.presentSocle(silent: silent)
+    }
+
+    private func fit(_ z: CGFloat) {
+        guard let window else { return }
+        let area = (window.screen ?? NSScreen.main)?.visibleFrame.size ?? NSSize(width: 1440, height: 900)
+        let top = NSPoint(x: window.frame.minX, y: window.frame.maxY)
+        window.setContentSize(NSSize(width: (700 * z).rounded(), height: min((785 * z).rounded(), area.height - 40)))
+        window.setFrameTopLeftPoint(top)
     }
 
     var currentWindow: NSWindow? { window }
@@ -37,6 +44,7 @@ final class SettingsWindowController {
 struct SettingsView: View {
     @ObservedObject var state: AppState
     @ObservedObject private var updater = UpdateEngine.shared
+    @ObservedObject private var look = LookPrefs.shared
 
     var body: some View {
         ScrollView {
@@ -45,11 +53,11 @@ struct SettingsView: View {
                 settingsGroup(title: L("set.general")) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(L("set.presence")).socle(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
-                            Text(L("set.presenceDesc")).socle(Socle.T.meta).foregroundStyle(Socle.C.textMuted)
+                            Text(L("set.presence")).ui(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
+                            Text(L("set.presenceDesc")).ui(Socle.T.meta).foregroundStyle(Socle.C.textMuted)
                         }
                         Spacer()
-                        SocleSegmented(
+                        LookSegmented(
                             options: PresenceMode.allCases,
                             selection: state.presenceMode,
                             label: { mode in
@@ -64,9 +72,9 @@ struct SettingsView: View {
                     }
 
                     HStack {
-                        Text(L("set.theme")).socle(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
+                        Text(L("set.theme")).ui(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
                         Spacer()
-                        SocleSegmented(
+                        LookSegmented(
                             options: AppThemeChoice.allCases,
                             selection: state.themeChoice,
                             label: { choice in
@@ -80,8 +88,19 @@ struct SettingsView: View {
                         )
                     }
 
+                    SocleCheckbox(label: L("look.legible"), isOn: $look.legible)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L("look.textSize")).ui(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
+                        LookSegmented(options: Look.textSizes, selection: look.textSize, label: InterfaceZoom.label) { look.textSize = $0 }
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L("look.size")).ui(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
+                        LookSegmented(options: InterfaceZoom.levels, selection: look.zoom, label: InterfaceZoom.label,
+                                      disabled: { !look.available.contains($0) }, disabledHelp: L("look.sizeTooBig")) { look.setZoom($0) }
+                    }
+
                     HStack {
-                        Text(L("set.language")).socle(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
+                        Text(L("set.language")).ui(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
                         Spacer()
                         Picker("", selection: $state.languageOverride) {
                             Text(L("set.lang.system")).tag("system")
@@ -91,7 +110,7 @@ struct SettingsView: View {
                             Text("Italiano").tag("it")
                         }
                         .labelsHidden()
-                        .frame(width: 190)
+                        .frame(width: Look.width(190))
                     }
                 }
 
@@ -99,13 +118,13 @@ struct SettingsView: View {
                 settingsGroup(title: L("set.finderSection")) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(L("set.finderExt")).socle(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
-                            Text(L("set.finderExtDesc")).socle(Socle.T.meta).foregroundStyle(Socle.C.textMuted)
+                            Text(L("set.finderExt")).ui(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
+                            Text(L("set.finderExtDesc")).ui(Socle.T.meta).foregroundStyle(Socle.C.textMuted)
                         }
                         Spacer()
                         HStack(spacing: 8) {
                             Text(state.finderExtensionActive ? "✓ \(L("set.active"))" : L("set.inactive"))
-                                .socle(Socle.T.meta)
+                                .ui(Socle.T.meta)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(state.finderExtensionActive ? Socle.C.successSoft : Socle.C.warningSoft)
                                 .fixedSize()
@@ -118,12 +137,12 @@ struct SettingsView: View {
 
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(L("set.service")).socle(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
-                            Text(L("set.serviceDesc")).socle(Socle.T.meta).foregroundStyle(Socle.C.textMuted)
+                            Text(L("set.service")).ui(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
+                            Text(L("set.serviceDesc")).ui(Socle.T.meta).foregroundStyle(Socle.C.textMuted)
                         }
                         Spacer()
                         Text("✓ \(L("set.registered"))")
-                            .socle(Socle.T.meta)
+                            .ui(Socle.T.meta)
                             .fontWeight(.semibold)
                             .foregroundStyle(Socle.C.successSoft)
                             .fixedSize()
@@ -133,9 +152,9 @@ struct SettingsView: View {
 
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(L("set.cacheTitle")).socle(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
+                            Text(L("set.cacheTitle")).ui(Socle.T.labelStrong).foregroundStyle(Socle.C.textStrong)
                             Text(L("set.cacheUsed", Formatters.byteString(state.cacheSizeBytes), state.store.abbreviatedCachePath))
-                                .socle(Socle.T.meta)
+                                .ui(Socle.T.meta)
                                 .foregroundStyle(Socle.C.textMuted)
                         }
                         Spacer()
@@ -150,19 +169,19 @@ struct SettingsView: View {
                         ForEach(state.engines) { eng in
                             HStack(spacing: 8) {
                                 Text(eng.name)
-                                    .socle(Socle.T.meta)
+                                    .ui(Socle.T.meta)
                                     .foregroundStyle(Socle.C.text)
                                     .lineLimit(1)
                                     .truncationMode(.tail)
                                 Spacer(minLength: 4)
                                 Text(engineBadge(eng))
-                                    .socle(Socle.T.meta)
+                                    .ui(Socle.T.meta)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(eng.isAvailable ? Socle.C.successSoft : Socle.C.textMuted)
                                     .fixedSize()
                             }
                             .padding(.horizontal, 10)
-                            .frame(height: 34)
+                            .frame(minHeight: 34)
                             .background(Socle.C.bg, in: RoundedRectangle(cornerRadius: Socle.M.radius))
                             .overlay(RoundedRectangle(cornerRadius: Socle.M.radius).stroke(Socle.C.border, lineWidth: 1))
                         }
@@ -174,7 +193,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         SocleCheckbox(label: L("upd.autoInstall"), isOn: $state.autoInstallUpdates)
                         Text(L("upd.autoInstallDesc"))
-                            .socle(Socle.T.meta)
+                            .ui(Socle.T.meta)
                             .foregroundStyle(Socle.C.textMuted)
                             .padding(.leading, 26)
                     }
@@ -183,7 +202,7 @@ struct SettingsView: View {
                         let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
                         let bld = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
                         Text(L("upd.installedVersion", "\(ver) (\(bld))"))
-                            .socle(Socle.T.body)
+                            .ui(Socle.T.body)
                             .foregroundStyle(Socle.C.textMuted)
                         Spacer()
                         Button(L("upd.checkNow")) {
@@ -196,7 +215,6 @@ struct SettingsView: View {
             }
             .padding(20)
         }
-        .frame(width: 700, height: 785)
         .background(Socle.C.bg)
     }
 
@@ -210,7 +228,7 @@ struct SettingsView: View {
     private func settingsGroup<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 11) {
             Text(title)
-                .socle(Socle.T.title)
+                .ui(Socle.T.title)
                 .foregroundStyle(Socle.C.textStrong)
             content()
         }

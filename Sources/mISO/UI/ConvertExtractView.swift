@@ -15,7 +15,7 @@ struct ConvertExtractView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(L("conv.shortcuts").uppercased())
-                        .socle(Socle.T.eyebrow)
+                        .ui(Socle.T.eyebrow)
                         .foregroundStyle(Socle.C.textMuted)
 
                     VStack(spacing: 3) {
@@ -31,10 +31,10 @@ struct ConvertExtractView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L("conv.safeNoteTitle"))
-                        .socle(Socle.T.labelStrong)
+                        .ui(Socle.T.labelStrong)
                         .foregroundStyle(Socle.C.textStrong)
                     Text(L("conv.safeNoteBody"))
-                        .socle(Socle.T.meta)
+                        .ui(Socle.T.meta)
                         .foregroundStyle(Socle.C.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -45,7 +45,8 @@ struct ConvertExtractView: View {
                 .overlay(alignment: .leading) { Rectangle().fill(Socle.C.accentText).frame(width: 3) }
             }
             .padding(12)
-            .frame(width: 256)
+            .scrollWhenTall()
+            .frame(width: Look.width(256))
             .frame(maxHeight: .infinity)
             .socleWatermark { DiscWatermarkMark() }
             .background(Socle.C.surface)
@@ -55,10 +56,10 @@ struct ConvertExtractView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L("conv.title"))
-                        .socle(Socle.T.heading)
+                        .ui(Socle.T.heading)
                         .foregroundStyle(Socle.C.textStrong)
                     Text(L("conv.subtitle"))
-                        .socle(Socle.T.body)
+                        .ui(Socle.T.body)
                         .foregroundStyle(Socle.C.accentText)
                 }
 
@@ -66,17 +67,17 @@ struct ConvertExtractView: View {
                     // Panneau gauche : File d'images
                     VStack(alignment: .leading, spacing: 12) {
                         Text(L("conv.step1", state.batchQueue.count))
-                            .socle(Socle.T.title)
+                            .ui(Socle.T.title)
                             .foregroundStyle(Socle.C.textStrong)
 
                         Group {
                             if state.batchQueue.isEmpty {
                                 VStack(spacing: 6) {
                                     Image(systemName: "arrow.triangle.2.circlepath.circle")
-                                        .font(.system(size: 24))
+                                        .font(.ui(size: 24))
                                         .foregroundStyle(Socle.C.textMuted)
                                     Text(L("conv.emptyQueue"))
-                                        .socle(Socle.T.meta)
+                                        .ui(Socle.T.meta)
                                         .foregroundStyle(Socle.C.textMuted)
                                         .multilineTextAlignment(.center)
                                         .padding(.horizontal, 16)
@@ -89,11 +90,11 @@ struct ConvertExtractView: View {
                                             HStack(spacing: 10) {
                                                 VStack(alignment: .leading, spacing: 2) {
                                                     Text(item.url.lastPathComponent)
-                                                        .socle(Socle.T.labelStrong)
+                                                        .ui(Socle.T.labelStrong)
                                                         .foregroundStyle(Socle.C.textStrong)
                                                         .socleRowName(item.url.lastPathComponent)
                                                     Text(".\(item.format.ext.uppercased()) · \(Formatters.byteString(item.sizeBytes))")
-                                                        .socle(Socle.T.meta)
+                                                        .ui(Socle.T.meta)
                                                         .foregroundStyle(Socle.C.textMuted)
                                                 }
                                                 Spacer()
@@ -119,7 +120,7 @@ struct ConvertExtractView: View {
 
                         HStack(spacing: 8) {
                             Button(L("conv.addImages")) { addImagesPanel() }
-                                .buttonStyle(SocleButtonStyle(.secondary, height: 34))
+                                .buttonStyle(LookButtonStyle(.secondary, height: 34))
                             Button(L("conv.clearQueue")) { state.batchQueue.removeAll() }
                                 .buttonStyle(SocleCompactButtonStyle(height: 34))
                                 .disabled(state.batchQueue.isEmpty || state.isWorking)
@@ -133,7 +134,7 @@ struct ConvertExtractView: View {
                     // Panneau droit : Opération et cible
                     VStack(alignment: .leading, spacing: 12) {
                         Text(L("conv.step2"))
-                            .socle(Socle.T.title)
+                            .ui(Socle.T.title)
                             .foregroundStyle(Socle.C.textStrong)
 
                         // Opération segmentée
@@ -160,7 +161,7 @@ struct ConvertExtractView: View {
                         if state.batchOperation != .verify {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(L("conv.destFolder"))
-                                    .socle(Socle.T.meta)
+                                    .ui(Socle.T.meta)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(Socle.C.textMuted)
                                 HStack(spacing: 8) {
@@ -168,7 +169,7 @@ struct ConvertExtractView: View {
                                         get: { state.convertDestDir.path },
                                         set: { state.convertDestDir = URL(fileURLWithPath: $0) }
                                     ))
-                                    .socle(Socle.T.mono)
+                                    .ui(Socle.T.mono)
                                     .socleField()
 
                                     Button(L("create.choose")) { pickDestDir() }
@@ -200,12 +201,12 @@ struct ConvertExtractView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 Text(state.progressLabel)
-                                    .socle(Socle.T.meta)
+                                    .ui(Socle.T.meta)
                                     .foregroundStyle(Socle.C.textMuted)
                                     .lineLimit(1)
                                 Spacer()
                                 Text("\(Int((p * 100).rounded())) %")
-                                    .socle(Socle.T.labelStrong)
+                                    .ui(Socle.T.labelStrong)
                                     .monospacedDigit()
                                     .foregroundStyle(Socle.C.accentText)
                             }
@@ -226,7 +227,7 @@ struct ConvertExtractView: View {
                     Button(ctaTitle) {
                         state.runBatchQueue()
                     }
-                    .buttonStyle(SocleButtonStyle(.action, height: 38))
+                    .buttonStyle(LookButtonStyle(.action, height: 38))
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minWidth: 220)
                     .disabled(state.batchQueue.isEmpty || state.isWorking)
@@ -236,6 +237,7 @@ struct ConvertExtractView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
+            .scrollWhenTall()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Socle.C.bg)
         }
@@ -254,23 +256,23 @@ struct ConvertExtractView: View {
         switch status {
         case .pending:
             Text(L("conv.statusPending"))
-                .socle(Socle.T.meta)
+                .ui(Socle.T.meta)
                 .foregroundStyle(Socle.C.textMuted)
         case .running(let p):
             Text(L("conv.statusRunning", Int((p * 100).rounded())))
-                .socle(Socle.T.meta)
+                .ui(Socle.T.meta)
                 .fontWeight(.semibold)
                 .monospacedDigit()
                 .foregroundStyle(Socle.C.accentText)
         case .done(let detail):
             Text("\(L("conv.statusDone")) · \(detail)")
-                .socle(Socle.T.meta)
+                .ui(Socle.T.meta)
                 .fontWeight(.semibold)
                 .foregroundStyle(Socle.C.successSoft)
                 .lineLimit(1)
         case .failed(let err):
             Text(L("conv.statusFailed"))
-                .socle(Socle.T.meta)
+                .ui(Socle.T.meta)
                 .fontWeight(.semibold)
                 .foregroundStyle(Socle.C.danger)
                 .help(err)
@@ -286,7 +288,7 @@ struct ConvertExtractView: View {
             state.convertTargetFormat = target
         } label: {
             Text(title)
-                .socle(on ? Socle.T.labelStrong : Socle.T.label)
+                .ui(on ? Socle.T.labelStrong : Socle.T.label)
                 .foregroundStyle(on ? Socle.C.textStrong : Socle.C.text)
                 .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
                 .padding(.horizontal, 10)
@@ -303,9 +305,10 @@ struct ConvertExtractView: View {
             state.batchOperation = op
         } label: {
             Text(title)
-                .socle(Socle.T.label)
+                .ui(Socle.T.label)
                 .fontWeight(on ? .semibold : .medium)
                 .foregroundStyle(on ? Socle.C.onAccentFill : Socle.C.textMuted)
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 30)
                 .background(on ? Socle.C.accentFill : Color.clear, in: RoundedRectangle(cornerRadius: 3))
                 .contentShape(Rectangle())
@@ -321,12 +324,13 @@ struct ConvertExtractView: View {
         } label: {
             VStack(spacing: 2) {
                 Text(fmt.extLabel)
-                    .socle(Socle.T.labelStrong)
+                    .ui(Socle.T.labelStrong)
                     .foregroundStyle(on ? Socle.C.onAccentFill : Socle.C.textStrong)
                 Text(sub)
-                    .socle(Socle.T.caption)
+                    .ui(Socle.T.caption)
                     .foregroundStyle(on ? Socle.C.onAccentFill.opacity(0.85) : Socle.C.textMuted)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, minHeight: 46)
             .background(on ? Socle.C.accentFill : Socle.C.control, in: RoundedRectangle(cornerRadius: Socle.M.radius))

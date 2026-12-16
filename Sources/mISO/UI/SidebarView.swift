@@ -12,7 +12,7 @@ struct SidebarView: View {
             // Navigation
             VStack(alignment: .leading, spacing: 6) {
                 Text(L("side.diskImages").uppercased())
-                    .socle(Socle.T.eyebrow)
+                    .ui(Socle.T.eyebrow)
                     .foregroundStyle(Socle.C.textMuted)
 
                 VStack(spacing: 3) {
@@ -26,7 +26,7 @@ struct SidebarView: View {
             // Familles de formats : grille symétrique 2x2 (aucune ligne orpheline)
             VStack(alignment: .leading, spacing: 6) {
                 Text(L("side.families").uppercased())
-                    .socle(Socle.T.eyebrow)
+                    .ui(Socle.T.eyebrow)
                     .foregroundStyle(Socle.C.textMuted)
 
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
@@ -42,14 +42,14 @@ struct SidebarView: View {
             // Zone de dépôt rapide
             VStack(spacing: 6) {
                 Image(systemName: "opticaldisc.fill")
-                    .font(.system(size: 20, weight: .medium))
+                    .font(.ui(size: 20, weight: .medium))
                     .foregroundStyle(Socle.C.accentText)
                 Text(L("side.dropTitle"))
-                    .socle(Socle.T.labelStrong)
+                    .ui(Socle.T.labelStrong)
                     .foregroundStyle(Socle.C.textStrong)
                     .multilineTextAlignment(.center)
                 Text(L("side.dropHint"))
-                    .socle(Socle.T.meta)
+                    .ui(Socle.T.meta)
                     .foregroundStyle(Socle.C.textMuted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -76,16 +76,17 @@ struct SidebarView: View {
                 Button(L("side.createCTA")) {
                     state.activeTab = .create
                 }
-                .buttonStyle(SocleButtonStyle(.action, height: 38))
+                .buttonStyle(LookButtonStyle(.action, height: 38))
 
                 Button(L("side.mountFile")) {
                     state.openMountFilePanel()
                 }
-                .buttonStyle(SocleButtonStyle(.secondary, height: 34))
+                .buttonStyle(LookButtonStyle(.secondary, height: 34))
             }
         }
         .padding(12)
-        .frame(width: 256)
+        .scrollWhenTall()
+        .frame(width: Look.width(256))
         .frame(maxHeight: .infinity)
         .socleWatermark { DiscWatermarkMark() }
         .background(Socle.C.surface)
@@ -107,16 +108,16 @@ struct SidebarView: View {
         } label: {
             HStack(spacing: 9) {
                 Image(systemName: icon)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.ui(size: 15, weight: .medium))
                     .foregroundStyle(selected ? Socle.C.accentText : Socle.C.textMuted)
                     .frame(width: 18)
                 Text(title)
-                    .socle(selected ? Socle.T.labelStrong : Socle.T.label)
+                    .ui(selected ? Socle.T.labelStrong : Socle.T.label)
                     .foregroundStyle(selected ? Socle.C.textStrong : Socle.C.text)
                     .lineLimit(1)
                 Spacer(minLength: 4)
                 Text("\(count)")
-                    .socle(Socle.T.monoSm)
+                    .ui(Socle.T.monoSm)
                     .fontWeight(.semibold)
                     .monospacedDigit()
                     .foregroundStyle(accentCount && count > 0 ? Socle.C.successSoft : Socle.C.textMuted)
@@ -128,7 +129,7 @@ struct SidebarView: View {
                     )
             }
             .padding(.horizontal, 10)
-            .frame(height: 34)
+            .frame(minHeight: 34)
             .background(selected ? Socle.C.surfaceSelected : Color.clear, in: RoundedRectangle(cornerRadius: Socle.M.radius))
             .contentShape(Rectangle())
         }
@@ -142,7 +143,7 @@ struct SidebarView: View {
             state.activeFamily = on ? nil : family
         } label: {
             Text(title)
-                .socle(Socle.T.label)
+                .ui(Socle.T.label)
                 .fontWeight(on ? .semibold : .medium)
                 .foregroundStyle(on ? Socle.C.onAccentFill : Socle.C.text)
                 .frame(maxWidth: .infinity, minHeight: 32)

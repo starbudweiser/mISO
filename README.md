@@ -23,6 +23,11 @@ mISO is part of the **DESKTOP MAC TOOLKIT**.
 - macOS System Services (`NSServices`) registered for Quick Actions and Services.
 - Menu bar icon with mounted volume counter and quick eject.
 
+## Reading comfort
+
+- Optional highly legible font (Atkinson Hyperlegible Next, OFL license) and text size from 100 to 150%.
+- Interface size from 90 to 150%, from Settings, the View menu or ⌥+ / ⌥− / ⌥0.
+
 ## Support / Soutenir
 
 Si mISO vous est utile, vous pouvez soutenir le projet sur [GitHub Sponsors](https://github.com/sponsors/starbudweiser).

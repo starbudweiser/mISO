@@ -11,25 +11,25 @@ struct LibraryView: View {
             HStack(spacing: 8) {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.ui(size: 14, weight: .medium))
                         .foregroundStyle(Socle.C.textMuted)
                     TextField(L("lib.searchPlaceholder"), text: $state.searchQuery)
                         .textFieldStyle(.plain)
-                        .socle(Socle.T.body)
+                        .ui(Socle.T.body)
                         .foregroundStyle(Socle.C.textStrong)
                     if !state.searchQuery.isEmpty {
                         Button {
                             state.searchQuery = ""
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .font(.system(size: 14))
+                                .font(.ui(size: 14))
                                 .foregroundStyle(Socle.C.textMuted)
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal, 11)
-                .frame(height: 34)
+                .frame(minHeight: 34)
                 .background(Socle.C.bgSunken)
                 .overlay(Rectangle().stroke(Socle.C.border, lineWidth: 1))
 
@@ -38,7 +38,7 @@ struct LibraryView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "eject.fill")
-                            .font(.system(size: 12))
+                            .font(.ui(size: 12))
                         Text(state.mountedItems.isEmpty ? L("lib.ejectAllEmpty") : L("lib.ejectAll", state.mountedItems.count))
                     }
                 }
@@ -73,13 +73,13 @@ struct LibraryView: View {
             // Pied de liste sur une ligne
             HStack(spacing: 12) {
                 Text(footerCountText)
-                    .socle(Socle.T.meta)
+                    .ui(Socle.T.meta)
                     .monospacedDigit()
                     .foregroundStyle(Socle.C.textMuted)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Text(".ISO · .DMG · .IMG · .CDR · .CUE/.BIN · .MDF · .NRG · .CCD · .ISZ · .VHD · .QCOW2")
-                    .socle(Socle.T.meta)
+                    .ui(Socle.T.meta)
                     .foregroundStyle(Socle.C.textSubtle)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -106,14 +106,14 @@ struct LibraryView: View {
         VStack(spacing: 12) {
             Spacer()
             Image(systemName: "opticaldisc")
-                .font(.system(size: 36, weight: .light))
+                .font(.ui(size: 36, weight: .light))
                 .foregroundStyle(Socle.C.textMuted)
             Text(state.items.isEmpty ? L("lib.emptyTitle") : L("lib.emptyFiltered"))
-                .socle(Socle.T.title)
+                .ui(Socle.T.title)
                 .foregroundStyle(Socle.C.textStrong)
             if state.items.isEmpty {
                 Text(L("lib.emptyHint"))
-                    .socle(Socle.T.body)
+                    .ui(Socle.T.body)
                     .foregroundStyle(Socle.C.textMuted)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 420)
@@ -142,7 +142,7 @@ private struct DiskImageRowView: View {
         HStack(spacing: 11) {
             // Tuile format (36 x 36)
             Text(item.format.badgeText)
-                .socle(Socle.T.monoSm)
+                .ui(Socle.T.monoSm)
                 .fontWeight(.bold)
                 .foregroundStyle(tileForeground)
                 .frame(width: 36, height: 36)
@@ -152,18 +152,18 @@ private struct DiskImageRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 7) {
                     Text(item.fileName)
-                        .socle(Socle.T.labelStrong)
+                        .ui(Socle.T.labelStrong)
                         .foregroundStyle(Socle.C.textStrong)
                         .socleRowName(item.fileName)
 
                     if item.isPinned {
                         Image(systemName: "pin.fill")
-                            .font(.system(size: 11))
+                            .font(.ui(size: 11))
                             .foregroundStyle(Socle.C.accentText)
                     }
                     if item.isEncrypted {
                         Text(L("lib.encrypted"))
-                            .socle(Socle.T.caption)
+                            .ui(Socle.T.caption)
                             .fontWeight(.semibold)
                             .foregroundStyle(Socle.C.warningSoft)
                             .padding(.horizontal, 6)
@@ -173,7 +173,7 @@ private struct DiskImageRowView: View {
                 }
 
                 Text(subtitleLine)
-                    .socle(Socle.T.meta)
+                    .ui(Socle.T.meta)
                     .foregroundStyle(Socle.C.textMuted)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -182,25 +182,26 @@ private struct DiskImageRowView: View {
 
             // Taille alignée à droite
             Text(item.sizeText)
-                .socle(Socle.T.label)
+                .ui(Socle.T.label)
                 .fontWeight(.semibold)
                 .monospacedDigit()
                 .foregroundStyle(Socle.C.text)
-                .frame(width: 70, alignment: .trailing)
+                .fixedSize()
+                .frame(minWidth: 70, alignment: .trailing)
 
             // Badge Montée ou bouton Monter (largeur fixe 84 x 30 px)
             Group {
                 if item.isMounted {
                     Text(L("lib.mountedBadge"))
-                        .socle(Socle.T.label)
+                        .ui(Socle.T.label)
                         .fontWeight(.semibold)
                         .foregroundStyle(Socle.C.successSoft)
-                        .frame(width: 84, height: 30)
+                        .frame(width: Look.width(84)).frame(minHeight: 30)
                         .background(Socle.C.successBg, in: RoundedRectangle(cornerRadius: Socle.M.radius))
                 } else {
                     Button(L("lib.mountBtn"), action: onMount)
                         .buttonStyle(RowMountButtonStyle(rowHighlighted: hovered || isSelected))
-                        .frame(width: 84, height: 30)
+                        .frame(width: Look.width(84)).frame(minHeight: 30)
                 }
             }
         }
@@ -263,7 +264,7 @@ private struct RowMountButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .socle(Socle.T.button)
+            .ui(Socle.T.button)
             .foregroundStyle(Socle.C.textStrong)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(bg(pressed: configuration.isPressed), in: RoundedRectangle(cornerRadius: Socle.M.radius))

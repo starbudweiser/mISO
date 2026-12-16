@@ -27,6 +27,12 @@ if [ ! -f assets/AppIcon.icns ]; then
   swift -module-cache-path /tmp/miso-cache/clang scripts/gen_icon.swift
 fi
 
+# Fichiers communs de Socle, recopiés à chaque build (dépôt public : aucune mention personnelle)
+SOCLE="/Volumes/SKYRIM/TOOLS/DESIGN/Socle/swift"
+for f in InterfaceZoom.swift TitleBand.swift; do
+  if [ -f "$SOCLE/$f" ]; then sed -e "s/St.phan/l'auteur/g" "$SOCLE/$f" > "Sources/mISO/$f"; fi
+done
+
 # 1. Compilation de l'appli principale (SwiftPM, release)
 swift build -c release --build-system native --disable-sandbox --scratch-path /tmp/miso-build
 BIN="/tmp/miso-build/arm64-apple-macosx/release/mISO"
@@ -55,6 +61,8 @@ chmod +x "$APP/Contents/MacOS/mISO"
 
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp assets/AppIcon-1024.png "$APP/Contents/Resources/AppIcon.png"
+mkdir -p "$APP/Contents/Resources/Fonts"
+cp assets/fonts/AtkinsonHyperlegibleNext.ttf assets/fonts/OFL.txt "$APP/Contents/Resources/Fonts/"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
 # Extension FinderSync

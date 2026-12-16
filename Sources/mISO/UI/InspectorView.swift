@@ -13,7 +13,7 @@ struct InspectorView: View {
                 // En-tête
                 HStack(spacing: 10) {
                     Text(item.format.badgeText)
-                        .socle(Socle.T.monoSm)
+                        .ui(Socle.T.monoSm)
                         .fontWeight(.bold)
                         .foregroundStyle(Socle.C.accentText)
                         .frame(width: 42, height: 42)
@@ -21,11 +21,11 @@ struct InspectorView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.fileName)
-                            .socle(Socle.T.title)
+                            .ui(Socle.T.title)
                             .foregroundStyle(Socle.C.textStrong)
                             .socleRowName(item.fileName)
                         Text(item.abbreviatedPath)
-                            .socle(Socle.T.monoSm)
+                            .ui(Socle.T.monoSm)
                             .foregroundStyle(Socle.C.textMuted)
                             .lineLimit(1)
                             .truncationMode(.middle)
@@ -43,7 +43,7 @@ struct InspectorView: View {
 
                     HStack(spacing: 8) {
                         Text(L("insp.sha"))
-                            .socle(Socle.T.meta)
+                            .ui(Socle.T.meta)
                             .foregroundStyle(Socle.C.textMuted)
                         Spacer()
                         if let sha = item.sha256 {
@@ -54,14 +54,14 @@ struct InspectorView: View {
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copiedNotice = false }
                             } label: {
                                 Text(copiedNotice ? L("insp.copySHA") : Formatters.shortSHA(sha))
-                                    .socle(Socle.T.monoSm)
+                                    .ui(Socle.T.monoSm)
                                     .foregroundStyle(copiedNotice ? Socle.C.successSoft : Socle.C.accentText)
                             }
                             .buttonStyle(.plain)
                             .help(sha)
                         } else {
                             Text(L("insp.shaNotComputed"))
-                                .socle(Socle.T.meta)
+                                .ui(Socle.T.meta)
                                 .foregroundStyle(Socle.C.textSubtle)
                         }
                     }
@@ -73,12 +73,12 @@ struct InspectorView: View {
                 // Partitions et pistes
                 VStack(alignment: .leading, spacing: 6) {
                     Text(L("insp.partitions", item.partitions.count).uppercased())
-                        .socle(Socle.T.eyebrow)
+                        .ui(Socle.T.eyebrow)
                         .foregroundStyle(Socle.C.textMuted)
 
                     if item.partitions.isEmpty {
                         Text(L("insp.noPartitions"))
-                            .socle(Socle.T.meta)
+                            .ui(Socle.T.meta)
                             .foregroundStyle(Socle.C.textSubtle)
                             .padding(10)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -91,17 +91,17 @@ struct InspectorView: View {
                                     HStack(spacing: 8) {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(part.label)
-                                                .socle(Socle.T.labelStrong)
+                                                .ui(Socle.T.labelStrong)
                                                 .foregroundStyle(Socle.C.textStrong)
                                                 .lineLimit(1)
                                             Text(part.detail)
-                                                .socle(Socle.T.meta)
+                                                .ui(Socle.T.meta)
                                                 .foregroundStyle(Socle.C.textMuted)
                                                 .lineLimit(1)
                                         }
                                         Spacer(minLength: 4)
                                         Text(part.sizeText)
-                                            .socle(Socle.T.meta)
+                                            .ui(Socle.T.meta)
                                             .monospacedDigit()
                                             .foregroundStyle(Socle.C.text)
                                     }
@@ -130,40 +130,40 @@ struct InspectorView: View {
                         Button(L("insp.eject")) {
                             state.eject(item)
                         }
-                        .buttonStyle(SocleButtonStyle(.secondary, height: 36))
+                        .buttonStyle(LookButtonStyle(.secondary, height: 36))
                     } else {
                         Button(L("insp.mount").uppercased()) {
                             state.mountItem(item)
                         }
-                        .buttonStyle(SocleButtonStyle(.primary, height: 36))
+                        .buttonStyle(LookButtonStyle(.primary, height: 36))
                     }
 
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 7), GridItem(.flexible(), spacing: 7)], spacing: 7) {
                         Button(L("insp.openFinder")) {
                             state.revealInFinder(item)
                         }
-                        .buttonStyle(SocleButtonStyle(.secondary, height: 34))
+                        .buttonStyle(LookButtonStyle(.secondary, height: 34))
 
                         Button(L("insp.convert")) {
                             state.sendToConvert(item, operation: .convert)
                         }
-                        .buttonStyle(SocleButtonStyle(.secondary, height: 34))
+                        .buttonStyle(LookButtonStyle(.secondary, height: 34))
 
                         Button(L("insp.verifySHA")) {
                             state.computeSHA(for: item)
                         }
-                        .buttonStyle(SocleButtonStyle(.secondary, height: 34))
+                        .buttonStyle(LookButtonStyle(.secondary, height: 34))
 
                         Button(L("insp.extract")) {
                             state.sendToConvert(item, operation: .extract)
                         }
-                        .buttonStyle(SocleButtonStyle(.secondary, height: 34))
+                        .buttonStyle(LookButtonStyle(.secondary, height: 34))
                     }
                 }
             } else {
                 Spacer()
                 Text(L("insp.empty"))
-                    .socle(Socle.T.body)
+                    .ui(Socle.T.body)
                     .foregroundStyle(Socle.C.textMuted)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -171,7 +171,7 @@ struct InspectorView: View {
             }
         }
         .padding(14)
-        .frame(width: 296)
+        .frame(width: Look.width(296))
         .frame(maxHeight: .infinity)
         .background(Socle.C.surface)
         .overlay(alignment: .leading) {
@@ -183,11 +183,11 @@ struct InspectorView: View {
     private func kvRow(_ label: String, value: String, valueColor: Color = Socle.C.textStrong, mono: Bool = false) -> some View {
         HStack(spacing: 8) {
             Text(label)
-                .socle(Socle.T.meta)
+                .ui(Socle.T.meta)
                 .foregroundStyle(Socle.C.textMuted)
             Spacer(minLength: 6)
             Text(value)
-                .socle(mono ? Socle.T.monoSm : Socle.T.labelStrong)
+                .ui(mono ? Socle.T.monoSm : Socle.T.labelStrong)
                 .foregroundStyle(valueColor)
                 .lineLimit(1)
                 .truncationMode(.middle)

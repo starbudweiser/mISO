@@ -51,6 +51,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
 
         buildMainMenu()
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard let step = InterfaceZoom.shortcut(event) else { return event }
+            LookPrefs.shared.step(step)
+            return nil
+        }
         registerFinderSyncListener()
 
         if !isSilentLaunch || captureDir != nil {
@@ -85,16 +90,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func showMainWindow(silent: Bool) {
         if mainWindow == nil {
-            let root = MainWindowView(state: AppState.shared) {
-                SettingsWindowController.shared.show(silent: silent)
+            let root = LookRoot {
+                MainWindowView(state: AppState.shared) {
+                    SettingsWindowController.shared.show(silent: silent)
+                }
             }
-            let w = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 1180, height: 700),
+            let look = LookPrefs.shared
+            let zoom = CGFloat(look.zoom)
+            WindowChrome.scale = zoom
+            let size = NSSize(width: (LookPrefs.mainBase.width * zoom).rounded(), height: (LookPrefs.mainBase.height * zoom).rounded())
+            let w = ZoomableWindow(
+                contentRect: NSRect(origin: .zero, size: size),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                 backing: .buffered,
                 defer: false
             )
-            w.minSize = NSSize(width: 1080, height: 640)
+            w.contentMinSize = NSSize(width: LookPrefs.mainMinimum.width * zoom, height: LookPrefs.mainMinimum.height * zoom)
             w.title = Brand.name
             w.titleVisibility = .hidden
             w.titlebarAppearsTransparent = true
@@ -105,16 +116,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
             let hosting = NSHostingView(rootView: root)
             hosting.sizingOptions = []
-            hosting.frame = NSRect(x: 0, y: 0, width: 1180, height: 700)
+            hosting.frame = NSRect(origin: .zero, size: size)
             hosting.autoresizingMask = [.width, .height]
             w.contentView = hosting
-            w.setContentSize(NSSize(width: 1180, height: 700))
+            w.setContentSize(size)
+            WindowChrome.apply(w)
+            look.window = w
             w.socleCenter()
             mainWindow = w
         }
 
         mainWindow?.applyAppBackground()
         mainWindow?.presentSocle(silent: silent)
+        placeButtons()
+    }
+
+    private func placeButtons() {
+        DispatchQueue.main.async { [weak self] in
+            if let w = self?.mainWindow { WindowChrome.placeButtons(w) }
+        }
+    }
+
+    func windowDidResize(_ notification: Notification) { replaceButtons(notification) }
+    func windowDidBecomeKey(_ notification: Notification) { replaceButtons(notification) }
+    func windowDidResignKey(_ notification: Notification) { replaceButtons(notification) }
+    func windowDidExitFullScreen(_ notification: Notification) { replaceButtons(notification) }
+    private func replaceButtons(_ n: Notification) {
+        if let w = n.object as? NSWindow, w === mainWindow { WindowChrome.placeButtons(w) }
     }
 
     // MARK: - Liens internes `miso://` et notifications FinderSync
@@ -218,9 +246,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         editItem.submenu = editMenu
         mainMenu.addItem(editItem)
 
+        // Menu Présentation (taille de l'interface)
+        let viewItem = NSMenuItem()
+        let viewMenu = NSMenu(title: L("menu.view"))
+        InterfaceZoom.addMenuItems(to: viewMenu, titles: (L("menu.zoomIn"), L("menu.zoomOut"), L("menu.zoomReset")), target: self,
+                                   actions: (#selector(zoomIn), #selector(zoomOut), #selector(zoomReset)))
+        viewItem.submenu = viewMenu
+        mainMenu.addItem(viewItem)
+
         NSApp.mainMenu = mainMenu
     }
 
+    @objc private func zoomIn() { LookPrefs.shared.step(1) }
+    @objc private func zoomOut() { LookPrefs.shared.step(-1) }
+    @objc private func zoomReset() { LookPrefs.shared.step(0) }
     @objc private func openAbout() { About.show() }
     @objc private func checkUpdates() { UpdateEngine.shared.checkNow() }
     @objc private func openSettings() { SettingsWindowController.shared.show(silent: false) }

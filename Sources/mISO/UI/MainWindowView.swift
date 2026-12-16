@@ -14,10 +14,10 @@ struct MainWindowView: View {
             if let err = state.errorMessage {
                 HStack(spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 14))
+                        .font(.ui(size: 14))
                         .foregroundStyle(Socle.C.dangerSoft)
                     Text(err)
-                        .socle(Socle.T.body)
+                        .ui(Socle.T.body)
                         .foregroundStyle(Socle.C.dangerSoft)
                         .lineLimit(2)
                     Spacer()
@@ -25,7 +25,7 @@ struct MainWindowView: View {
                         state.errorMessage = nil
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.ui(size: 12, weight: .bold))
                             .foregroundStyle(Socle.C.dangerSoft)
                             .frame(width: 24, height: 24)
                     }

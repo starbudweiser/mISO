@@ -25,10 +25,10 @@ struct TitleBarView: View {
     var body: some View {
         HStack(spacing: 12) {
             // Espace réservé aux 3 boutons de fenêtre (aucun chevauchement)
-            Color.clear.frame(width: 78, height: 1)
+            Color.clear.frame(width: 92, height: 1)
 
             Text(branded: Brand.name)
-                .font(.system(size: 16, weight: .bold))
+                .font(.ui(size: 16, weight: .bold))
                 .tracking(0.3)
                 .foregroundStyle(Socle.C.textStrong)
 
@@ -51,12 +51,12 @@ struct TitleBarView: View {
                     .fill(state.mountedItems.isEmpty ? Socle.C.textSubtle : Socle.C.success)
                     .frame(width: 8, height: 8)
                 Text(state.mountedSummaryText)
-                    .socle(Socle.T.label)
+                    .ui(Socle.T.label)
                     .monospacedDigit()
                     .foregroundStyle(Socle.C.textMuted)
             }
             .padding(.horizontal, 11)
-            .frame(height: 32)
+            .frame(minHeight: 32)
             .background(Socle.C.bgSunken, in: RoundedRectangle(cornerRadius: Socle.M.radius))
             .overlay(RoundedRectangle(cornerRadius: Socle.M.radius).stroke(Socle.C.border, lineWidth: 1))
 
@@ -66,7 +66,7 @@ struct TitleBarView: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "folder.badge.plus")
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.ui(size: 14, weight: .medium))
                     Text(L("bar.open"))
                 }
             }
@@ -75,14 +75,15 @@ struct TitleBarView: View {
             // Bouton Réglages (32 x 32 px, icône 16 px bien lisible)
             Button(action: onOpenSettings) {
                 Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.ui(size: 16, weight: .medium))
                     .frame(width: 32, height: 32)
             }
             .buttonStyle(SocleIconButtonStyle(size: 32))
             .help(L("bar.settings"))
         }
         .padding(.trailing, 16)
-        .frame(height: 48)
+        .frame(height: WindowChrome.barHeight)
+        .background(WindowDragArea())
         .background(Socle.C.surfaceRaised)
         .overlay(alignment: .bottom) {
             Rectangle().fill(Socle.C.border).frame(height: 1)
@@ -96,11 +97,11 @@ struct TitleBarView: View {
             state.activeTab = tab
         } label: {
             Text(title)
-                .socle(Socle.T.label)
+                .ui(Socle.T.label)
                 .fontWeight(on ? .semibold : .medium)
                 .foregroundStyle(on ? Socle.C.onAccentFill : Socle.C.textMuted)
                 .padding(.horizontal, 13)
-                .frame(height: 26)
+                .frame(minHeight: 26)
                 .background(on ? Socle.C.accentFill : Color.clear, in: RoundedRectangle(cornerRadius: 3))
                 .contentShape(Rectangle())
         }
@@ -130,10 +131,10 @@ struct SocleCompactButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
-                .socle(Socle.T.button)
+                .ui(Socle.T.button)
                 .foregroundStyle(tone == .primary ? Socle.C.onAccentFill : Socle.C.textStrong)
                 .padding(.horizontal, horizontalPadding)
-                .frame(height: height)
+                .frame(minHeight: height)
                 .background(bg, in: RoundedRectangle(cornerRadius: Socle.M.radius))
                 .contentShape(Rectangle())
                 .opacity(enabled ? 1 : Socle.M.opacityDisabled)

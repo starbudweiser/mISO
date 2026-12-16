@@ -15,7 +15,7 @@ struct CreateImageView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(L("create.presets").uppercased())
-                        .socle(Socle.T.eyebrow)
+                        .ui(Socle.T.eyebrow)
                         .foregroundStyle(Socle.C.textMuted)
 
                     VStack(spacing: 3) {
@@ -32,10 +32,10 @@ struct CreateImageView: View {
                 // Encart rassurant Socle (fond surfaceRaised, filet gauche accent)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L("create.safeNoteTitle"))
-                        .socle(Socle.T.labelStrong)
+                        .ui(Socle.T.labelStrong)
                         .foregroundStyle(Socle.C.textStrong)
                     Text(L("create.safeNoteBody"))
-                        .socle(Socle.T.meta)
+                        .ui(Socle.T.meta)
                         .foregroundStyle(Socle.C.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -48,7 +48,8 @@ struct CreateImageView: View {
                 }
             }
             .padding(12)
-            .frame(width: 256)
+            .scrollWhenTall()
+            .frame(width: Look.width(256))
             .frame(maxHeight: .infinity)
             .socleWatermark { DiscWatermarkMark() }
             .background(Socle.C.surface)
@@ -58,10 +59,10 @@ struct CreateImageView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L("create.title"))
-                        .socle(Socle.T.heading)
+                        .ui(Socle.T.heading)
                         .foregroundStyle(Socle.C.textStrong)
                     Text(L("create.subtitle"))
-                        .socle(Socle.T.body)
+                        .ui(Socle.T.body)
                         .foregroundStyle(Socle.C.accentText)
                 }
 
@@ -69,7 +70,7 @@ struct CreateImageView: View {
                     // Panneau gauche : 1. Source et destination
                     VStack(alignment: .leading, spacing: 12) {
                         Text(L("create.step1"))
-                            .socle(Socle.T.title)
+                            .ui(Socle.T.title)
                             .foregroundStyle(Socle.C.textStrong)
 
                         // Sélecteur mode source
@@ -87,7 +88,7 @@ struct CreateImageView: View {
                         // Destination
                         VStack(alignment: .leading, spacing: 4) {
                             Text(L("create.saveAs"))
-                                .socle(Socle.T.meta)
+                                .ui(Socle.T.meta)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(Socle.C.textMuted)
                             HStack(spacing: 8) {
@@ -95,7 +96,7 @@ struct CreateImageView: View {
                                     get: { state.createDestURL.path },
                                     set: { state.createDestURL = URL(fileURLWithPath: $0) }
                                 ))
-                                .socle(Socle.T.mono)
+                                .ui(Socle.T.mono)
                                 .socleField()
 
                                 Button(L("create.choose")) {
@@ -113,7 +114,7 @@ struct CreateImageView: View {
                     // Panneau droit : 2. Format et options
                     VStack(alignment: .leading, spacing: 12) {
                         Text(L("create.step2"))
-                            .socle(Socle.T.title)
+                            .ui(Socle.T.title)
                             .foregroundStyle(Socle.C.textStrong)
 
                         // Grille 3x2 formats de sortie
@@ -129,11 +130,11 @@ struct CreateImageView: View {
                         // Nom du volume
                         VStack(alignment: .leading, spacing: 4) {
                             Text(L("create.volumeName"))
-                                .socle(Socle.T.meta)
+                                .ui(Socle.T.meta)
                                 .fontWeight(.semibold)
                                 .foregroundStyle(Socle.C.textMuted)
                             TextField("", text: $state.createVolumeName)
-                                .socle(Socle.T.body)
+                                .ui(Socle.T.body)
                                 .socleField()
                         }
 
@@ -141,7 +142,7 @@ struct CreateImageView: View {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(L("create.fileSystem"))
-                                    .socle(Socle.T.meta)
+                                    .ui(Socle.T.meta)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(Socle.C.textMuted)
                                 Picker("", selection: $state.createFileSystem) {
@@ -154,7 +155,7 @@ struct CreateImageView: View {
                             }
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(L("create.compression"))
-                                    .socle(Socle.T.meta)
+                                    .ui(Socle.T.meta)
                                     .fontWeight(.semibold)
                                     .foregroundStyle(Socle.C.textMuted)
                                 Picker("", selection: $state.createCompression) {
@@ -175,7 +176,7 @@ struct CreateImageView: View {
                             HStack(spacing: 10) {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(L("create.encryption"))
-                                        .socle(Socle.T.meta)
+                                        .ui(Socle.T.meta)
                                         .fontWeight(.semibold)
                                         .foregroundStyle(Socle.C.textMuted)
                                     Picker("", selection: $state.createEncryption) {
@@ -189,7 +190,7 @@ struct CreateImageView: View {
                                 if state.createEncryption != .none {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(L("create.password"))
-                                            .socle(Socle.T.meta)
+                                            .ui(Socle.T.meta)
                                             .fontWeight(.semibold)
                                             .foregroundStyle(Socle.C.textMuted)
                                         SecureField("", text: $state.createPassword)
@@ -221,11 +222,11 @@ struct CreateImageView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 Text(state.progressLabel)
-                                    .socle(Socle.T.meta)
+                                    .ui(Socle.T.meta)
                                     .foregroundStyle(Socle.C.textMuted)
                                 Spacer()
                                 Text("\(Int((p * 100).rounded())) %")
-                                    .socle(Socle.T.labelStrong)
+                                    .ui(Socle.T.labelStrong)
                                     .monospacedDigit()
                                     .foregroundStyle(Socle.C.accentText)
                             }
@@ -236,7 +237,7 @@ struct CreateImageView: View {
                         .frame(maxWidth: 420)
                     } else {
                         Text(summaryText)
-                            .socle(Socle.T.meta)
+                            .ui(Socle.T.meta)
                             .foregroundStyle(Socle.C.textMuted)
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -254,8 +255,8 @@ struct CreateImageView: View {
                     Button(L("create.cta")) {
                         state.runCreateImage()
                     }
-                    .buttonStyle(SocleButtonStyle(.action, height: 38))
-                    .frame(width: 190)
+                    .buttonStyle(LookButtonStyle(.action, height: 38))
+                    .frame(width: Look.width(190))
                     .disabled(state.isWorking)
                 }
                 .padding(.top, 10)
@@ -263,6 +264,7 @@ struct CreateImageView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
+            .scrollWhenTall()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Socle.C.bg)
         }
@@ -277,10 +279,10 @@ struct CreateImageView: View {
                     if state.createSourceURLs.isEmpty {
                         VStack(spacing: 6) {
                             Image(systemName: "folder.badge.plus")
-                                .font(.system(size: 22))
+                                .font(.ui(size: 22))
                                 .foregroundStyle(Socle.C.textMuted)
                             Text(L("create.emptySources"))
-                                .socle(Socle.T.meta)
+                                .ui(Socle.T.meta)
                                 .foregroundStyle(Socle.C.textMuted)
                                 .multilineTextAlignment(.center)
                         }
@@ -291,15 +293,15 @@ struct CreateImageView: View {
                                 ForEach(state.createSourceURLs, id: \.self) { url in
                                     HStack(spacing: 8) {
                                         Image(systemName: url.hasDirectoryPath ? "folder.fill" : "doc.fill")
-                                            .font(.system(size: 14))
+                                            .font(.ui(size: 14))
                                             .foregroundStyle(Socle.C.accentText)
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(url.lastPathComponent)
-                                                .socle(Socle.T.labelStrong)
+                                                .ui(Socle.T.labelStrong)
                                                 .foregroundStyle(Socle.C.textStrong)
                                                 .socleRowName(url.lastPathComponent)
                                             Text(url.deletingLastPathComponent().path)
-                                                .socle(Socle.T.meta)
+                                                .ui(Socle.T.meta)
                                                 .foregroundStyle(Socle.C.textMuted)
                                                 .lineLimit(1)
                                                 .truncationMode(.middle)
@@ -334,21 +336,21 @@ struct CreateImageView: View {
 
                 HStack(spacing: 8) {
                     Button(L("create.addFolder")) { pickSources(directories: true) }
-                        .buttonStyle(SocleButtonStyle(.secondary, height: 34))
+                        .buttonStyle(LookButtonStyle(.secondary, height: 34))
                     Button(L("create.addFiles")) { pickSources(directories: false) }
-                        .buttonStyle(SocleButtonStyle(.secondary, height: 34))
+                        .buttonStyle(LookButtonStyle(.secondary, height: 34))
                 }
             }
 
         case .blank:
             VStack(alignment: .leading, spacing: 10) {
                 Text(L("create.blankSize"))
-                    .socle(Socle.T.meta)
+                    .ui(Socle.T.meta)
                     .fontWeight(.semibold)
                     .foregroundStyle(Socle.C.textMuted)
                 HStack(spacing: 8) {
                     TextField("", value: $state.createBlankSizeMB, format: .number)
-                        .socle(Socle.T.bodyLg)
+                        .ui(Socle.T.bodyLg)
                         .socleValue()
                         .socleField()
                     ForEach([256, 700, 2048, 4700], id: \.self) { mb in
@@ -363,12 +365,12 @@ struct CreateImageView: View {
             let vols = HdiutilEngine.listCaptureableVolumes()
             VStack(alignment: .leading, spacing: 8) {
                 Text(L("create.selectVolume"))
-                    .socle(Socle.T.meta)
+                    .ui(Socle.T.meta)
                     .fontWeight(.semibold)
                     .foregroundStyle(Socle.C.textMuted)
                 if vols.isEmpty {
                     Text(L("create.noVolumes"))
-                        .socle(Socle.T.body)
+                        .ui(Socle.T.body)
                         .foregroundStyle(Socle.C.textMuted)
                 } else {
                     ScrollView {
@@ -381,15 +383,15 @@ struct CreateImageView: View {
                                 } label: {
                                     HStack {
                                         Image(systemName: "externaldrive.fill")
-                                            .font(.system(size: 15))
+                                            .font(.ui(size: 15))
                                             .foregroundStyle(on ? Socle.C.onAccentFill : Socle.C.accentText)
                                         Text(vol.lastPathComponent)
-                                            .socle(Socle.T.labelStrong)
+                                            .ui(Socle.T.labelStrong)
                                             .foregroundStyle(on ? Socle.C.onAccentFill : Socle.C.textStrong)
                                         Spacer()
                                     }
                                     .padding(.horizontal, 10)
-                                    .frame(height: 36)
+                                    .frame(minHeight: 36)
                                     .background(on ? Socle.C.accentFill : Socle.C.control, in: RoundedRectangle(cornerRadius: Socle.M.radius))
                                 }
                                 .buttonStyle(.plain)
@@ -427,7 +429,7 @@ struct CreateImageView: View {
             state.applyCreatePreset(id)
         } label: {
             Text(title)
-                .socle(on ? Socle.T.labelStrong : Socle.T.label)
+                .ui(on ? Socle.T.labelStrong : Socle.T.label)
                 .foregroundStyle(on ? Socle.C.textStrong : Socle.C.text)
                 .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
                 .padding(.horizontal, 10)
@@ -444,7 +446,7 @@ struct CreateImageView: View {
             state.createSourceMode = mode
         } label: {
             Text(title)
-                .socle(Socle.T.label)
+                .ui(Socle.T.label)
                 .fontWeight(on ? .semibold : .medium)
                 .foregroundStyle(on ? Socle.C.onAccentFill : Socle.C.textMuted)
                 .frame(maxWidth: .infinity, minHeight: 30)
@@ -463,10 +465,10 @@ struct CreateImageView: View {
         } label: {
             VStack(spacing: 2) {
                 Text(fmt.extLabel)
-                    .socle(Socle.T.labelStrong)
+                    .ui(Socle.T.labelStrong)
                     .foregroundStyle(on ? Socle.C.onAccentFill : Socle.C.textStrong)
                 Text(sub)
-                    .socle(Socle.T.caption)
+                    .ui(Socle.T.caption)
                     .foregroundStyle(on ? Socle.C.onAccentFill.opacity(0.85) : Socle.C.textMuted)
                     .lineLimit(1)
             }
@@ -524,12 +526,12 @@ struct SocleCheckbox: View {
                         )
                     if isOn {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.ui(size: 10, weight: .bold))
                             .foregroundStyle(Socle.C.onAccent)
                     }
                 }
                 Text(label)
-                    .socle(Socle.T.body)
+                    .ui(Socle.T.body)
                     .foregroundStyle(Socle.C.text)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -49,7 +49,7 @@ enum About {
 
     private static func label(_ text: String, size: CGFloat = 12, bold: Bool = false, secondary: Bool = false) -> NSTextField {
         let field = NSTextField(wrappingLabelWithString: text)
-        let font = bold ? NSFont.boldSystemFont(ofSize: size) : NSFont.systemFont(ofSize: size)
+        let font = Look.ns(size, bold ? .bold : .regular)
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         field.attributedStringValue = Brand.colored(NSAttributedString(string: text, attributes: [
@@ -71,7 +71,7 @@ enum About {
 
     private static func supportLink() -> NSButton {
         let title = NSAttributedString(string: "♥ " + L("about.support"), attributes: [
-            .font: NSFont.systemFont(ofSize: 12, weight: .medium),
+            .font: Look.ns(12, .medium),
             .foregroundColor: NSColor(Socle.C.text),
             .underlineStyle: NSUnderlineStyle.single.rawValue
         ])
@@ -148,10 +148,12 @@ enum About {
             stack.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: content.bottomAnchor)
         ])
-        window.contentView = content
         content.layoutSubtreeIfNeeded()
         content.layoutSubtreeIfNeeded()
-        window.setContentSize(content.fittingSize)
+        let size = content.fittingSize, zoom = CGFloat(LookPrefs.shared.zoom)
+        content.frame = NSRect(origin: .zero, size: size)
+        window.contentView = ZoomView(content, zoom: zoom)
+        window.setContentSize(NSSize(width: size.width * zoom, height: size.height * zoom))
         return window
     }
 }
