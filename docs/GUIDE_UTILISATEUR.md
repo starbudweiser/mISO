@@ -44,7 +44,7 @@ Cinq préréglages : archive universelle (.ISO), conteneur Mac compressé (.DMG)
 
 Attention :
 
-- Un fichier qui porte déjà le nom choisi est remplacé sans confirmation.
+- Si un fichier porte déjà le nom choisi, mISO demande avant de le remplacer : garder les deux, remplacer ou annuler. Un fichier source n'est jamais remplacé.
 - En 1.1.0, « Image vierge » ne fonctionne qu'en .ISO et .CUE/.BIN.
 - Le choix « Système de fichiers » est sans effet sur une image créée depuis un dossier.
 
@@ -60,7 +60,9 @@ Ajoutez les images à la file, choisissez l'opération et le dossier de destinat
 
 « Annuler » arrête la file après l'image en cours.
 
-**Ne convertissez jamais une image vers son propre format dans son dossier (.ISO vers .ISO, par exemple) : en 1.1.0, l'original est supprimé.** Tout fichier de même nom à destination est remplacé. Un .ISO tiré d'un .DMG garde le système de fichiers Mac.
+La conversion et l'extraction ne remplacent aucun fichier. Si le nom est pris, y compris par l'image d'origine, mISO crée « nom 2 », « nom 3 » et ainsi de suite. Le résultat n'arrive à destination qu'une fois terminé sans erreur.
+
+Un .ISO tiré d'un .DMG garde le système de fichiers Mac.
 
 ## Finder et barre de menus
 

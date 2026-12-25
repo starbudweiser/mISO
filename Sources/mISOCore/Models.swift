@@ -173,6 +173,8 @@ public struct CreateImageOptions: Sendable {
     public var mountAfterCreate: Bool = true
     public var computeSHA256: Bool = true
     public var addToLibrary: Bool = true
+    /// Vrai seulement si l'utilisateur a confirmé le remplacement.
+    public var replaceExisting: Bool = false
 
     public init(destinationURL: URL) {
         self.destinationURL = destinationURL
@@ -259,6 +261,9 @@ public enum MISOError: LocalizedError, Sendable {
     case passwordRequired
     case decoderError(String)
     case cancelled
+    case outputIsSource(String)
+    case outputExists(String)
+    case outputIsFolder(String)
 
     public var errorDescription: String? {
         switch self {
@@ -270,6 +275,9 @@ public enum MISOError: LocalizedError, Sendable {
         case .passwordRequired: return L("err.passwordRequired")
         case .decoderError(let msg): return msg
         case .cancelled: return L("err.cancelled")
+        case .outputIsSource(let n): return L("err.outputIsSource", n)
+        case .outputExists(let n): return L("err.outputExists", n)
+        case .outputIsFolder(let n): return L("err.outputIsFolder", n)
         }
     }
 }

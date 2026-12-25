@@ -34,7 +34,7 @@ public enum ExternalTools {
         guard let qemu = locate("qemu-img") else {
             throw MISOError.missingTool("qemu-img", ".\(targetFormat.uppercased())")
         }
-        try? FileManager.default.removeItem(at: outputURL)
+        try FileSafety.requireAbsent(outputURL)
         let formatFlag: String
         switch targetFormat.lowercased() {
         case "vhd": formatFlag = "vpc"
@@ -69,9 +69,9 @@ public enum ExternalTools {
             throw MISOError.missingTool("chdman", ".CHD")
         }
         let binURL = outputCueURL.deletingPathExtension().appendingPathExtension("bin")
-        try? FileManager.default.removeItem(at: outputCueURL)
-        try? FileManager.default.removeItem(at: binURL)
-        let res = try await ShellRunner.run(chdman, arguments: ["extractcd", "-i", sourceURL.path, "-o", outputCueURL.path, "-ob", binURL.path, "-f"])
+        try FileSafety.requireAbsent(outputCueURL)
+        try FileSafety.requireAbsent(binURL)
+        let res = try await ShellRunner.run(chdman, arguments: ["extractcd", "-i", sourceURL.path, "-o", outputCueURL.path, "-ob", binURL.path])
         if res.status != 0 {
             throw MISOError.commandFailed("chdman extractcd", res.combinedOutput)
         }

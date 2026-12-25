@@ -44,7 +44,7 @@ Five presets: universal archive (.ISO), compressed Mac container (.DMG), AES-256
 
 Careful:
 
-- A file that already has the chosen name is replaced without asking.
+- If a file already has the chosen name, mISO asks before replacing it: keep both, replace or cancel. A source file is never replaced.
 - In 1.1.0, "Blank Image" only works as .ISO or .CUE/.BIN.
 - The "File System" choice has no effect on an image created from a folder.
 
@@ -60,7 +60,9 @@ Add images to the queue, choose the operation and the destination folder, then s
 
 "Cancel" stops the queue after the current image.
 
-**Never convert an image to its own format in its own folder (.ISO to .ISO, for instance): in 1.1.0 the original gets deleted.** Any file with the same name at the destination is replaced. An .ISO made from a .DMG keeps the Mac file system.
+Converting and extracting never replace a file. If the name is taken, including by the original image, mISO creates "name 2", "name 3" and so on. The result reaches the destination only once it has finished without error.
+
+An .ISO made from a .DMG keeps the Mac file system.
 
 ## Finder and menu bar
 

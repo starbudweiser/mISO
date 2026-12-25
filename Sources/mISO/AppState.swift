@@ -51,7 +51,11 @@ final class AppState: ObservableObject {
     @Published var createSourceVolume: String = ""
     @Published var createBlankSizeMB: Int = 512
     @Published var createDestURL: URL = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Desktop/Nouvelle-Image.iso")
+        .appendingPathComponent("Desktop/Nouvelle-Image.iso") {
+        didSet { confirmedReplacePath = nil }
+    }
+    /// Destination dont le panneau d'enregistrement a déjà confirmé le remplacement.
+    var confirmedReplacePath: String?
     @Published var createFormat: CreateOutputFormat = .iso
     @Published var createVolumeName: String = "MISO_DISC"
     @Published var createFileSystem: ImageFileSystem = .isoUdf
@@ -436,7 +440,7 @@ final class AppState: ObservableObject {
             let base = first.deletingPathExtension().lastPathComponent
             createVolumeName = base.uppercased().replacingOccurrences(of: " ", with: "_").prefix(28).description
             let dir = first.deletingLastPathComponent()
-            createDestURL = dir.appendingPathComponent("\(base).\(createFormat.fileExtension)")
+            suggestCreateDestination(dir.appendingPathComponent("\(base).\(createFormat.fileExtension)"))
         }
         activeTab = .create
     }
@@ -487,7 +491,50 @@ final class AppState: ObservableObject {
         createDestURL = base.appendingPathExtension(createFormat.fileExtension)
     }
 
+    /// Nom proposé d'office : toujours libre.
+    func suggestCreateDestination(_ url: URL) {
+        let format = createFormat
+        createDestURL = FileSafety.freeURL(url) { MountManager.createOutputs(format: format, destination: $0) }
+    }
+
+    /// Retourne `nil` si l'utilisateur renonce, sinon s'il faut remplacer l'existant.
+    private func resolveCreateDestination() -> Bool? {
+        let format = createFormat
+        let outputs = MountManager.createOutputs(format: format, destination: createDestURL)
+        let existing = outputs.filter(FileSafety.exists)
+        guard !existing.isEmpty else { return false }
+
+        // Une source ne se remplace jamais : le moteur refuse avec un message clair.
+        var opts = CreateImageOptions(destinationURL: createDestURL)
+        opts.sourceMode = createSourceMode
+        opts.sourceURLs = createSourceURLs
+        opts.sourceVolumePath = createSourceVolume
+        let sources = MountManager.createSources(opts)
+        if outputs.contains(where: { FileSafety.conflicts($0, with: sources) }) { return false }
+
+        // Le panneau a confirmé le fichier choisi, pas le .BIN qui l'accompagne.
+        if existing.allSatisfy({ $0.path == confirmedReplacePath }) { return true }
+
+        let alert = NSAlert()
+        alert.messageText = L("replace.title", existing.map(\.lastPathComponent).joined(separator: ", "))
+        alert.informativeText = L("replace.body")
+        alert.addButton(withTitle: L("replace.keepBoth"))
+        alert.addButton(withTitle: L("replace.confirm")).hasDestructiveAction = true
+        alert.addButton(withTitle: L("pwd.cancel")).keyEquivalent = "\u{1b}"
+        switch alert.runCenteredOnAppWindow() {
+        case .alertFirstButtonReturn:
+            suggestCreateDestination(createDestURL)
+            return false
+        case .alertSecondButtonReturn:
+            return true
+        default:
+            return nil
+        }
+    }
+
     func runCreateImage() {
+        guard !isWorking, let replaceExisting = resolveCreateDestination() else { return }
+        isWorking = true
         Task {
             errorMessage = nil
             isWorking = true
@@ -500,6 +547,8 @@ final class AppState: ObservableObject {
             }
 
             var opts = CreateImageOptions(destinationURL: createDestURL)
+            opts.replaceExisting = replaceExisting
+            confirmedReplacePath = nil
             opts.sourceMode = createSourceMode
             opts.sourceURLs = createSourceURLs
             opts.sourceVolumePath = createSourceVolume

@@ -44,7 +44,6 @@ d.add(title(B, ("Fiche technique", "Facts and limits")) +
              (["Lecture", "police très lisible, texte et interface agrandis"], ["Readability", "highly legible font, larger text and interface"])]) +
       h3(("Limites", "Limits")) +
       bullets([("Les images vierges ne se créent qu'en .ISO ou .CUE/.BIN.", "Blank images can only be created as .ISO or .CUE/.BIN."),
-               ("Une conversion remplace tout fichier de même nom à destination, image source comprise.", "A conversion replaces any file with the same name at the destination, the source included."),
                ("Le SHA-256 est calculé, sans comparaison automatique.", "SHA-256 is computed, with no automatic comparison."),
                ("mISO ne grave pas de disque.", "mISO does not burn discs.")]), B)
 

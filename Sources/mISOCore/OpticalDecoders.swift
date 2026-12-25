@@ -210,8 +210,8 @@ public enum OpticalDecoders {
     /// Crée une paire `.CUE` + `.BIN` (MODE1/2048) à partir d'un fichier `.ISO`.
     public static func createCueBin(fromISO isoURL: URL, outputCueURL: URL) throws {
         let binURL = outputCueURL.deletingPathExtension().appendingPathExtension("bin")
-        try? FileManager.default.removeItem(at: binURL)
-        try? FileManager.default.removeItem(at: outputCueURL)
+        try FileSafety.requireAbsent(binURL)
+        try FileSafety.requireAbsent(outputCueURL)
         try FileManager.default.copyItem(at: isoURL, to: binURL)
 
         let cueContent = """
@@ -425,7 +425,7 @@ public enum OpticalDecoders {
             throw MISOError.decoderError("Table de blocs .ISZ tronquée.")
         }
 
-        try? FileManager.default.removeItem(at: outputISOURL)
+        try FileSafety.requireAbsent(outputISOURL)
         FileManager.default.createFile(atPath: outputISOURL.path, contents: nil)
         let out = try FileHandle(forWritingTo: outputISOURL)
         defer { try? out.close() }
@@ -514,7 +514,7 @@ public enum OpticalDecoders {
             return
         }
 
-        try? FileManager.default.removeItem(at: outputISOURL)
+        try FileSafety.requireAbsent(outputISOURL)
         FileManager.default.createFile(atPath: outputISOURL.path, contents: nil)
         let out = try FileHandle(forWritingTo: outputISOURL)
         defer { try? out.close() }
@@ -552,7 +552,7 @@ public enum OpticalDecoders {
         to outputURL: URL,
         progress: (@Sendable (Double) -> Void)? = nil
     ) throws {
-        try? FileManager.default.removeItem(at: outputURL)
+        try FileSafety.requireAbsent(outputURL)
         FileManager.default.createFile(atPath: outputURL.path, contents: nil)
         let out = try FileHandle(forWritingTo: outputURL)
         defer { try? out.close() }
@@ -574,7 +574,7 @@ public enum OpticalDecoders {
         defer { try? fh.close() }
         try fh.seek(toOffset: UInt64(startByte))
 
-        try? FileManager.default.removeItem(at: outputWAV)
+        try FileSafety.requireAbsent(outputWAV)
         FileManager.default.createFile(atPath: outputWAV.path, contents: nil)
         let out = try FileHandle(forWritingTo: outputWAV)
         defer { try? out.close() }

@@ -491,7 +491,7 @@ struct CreateImageView: View {
             if let first = panel.urls.first {
                 let base = first.deletingPathExtension().lastPathComponent
                 state.createVolumeName = base.uppercased().replacingOccurrences(of: " ", with: "_").prefix(28).description
-                state.createDestURL = first.deletingLastPathComponent().appendingPathComponent("\(base).\(state.createFormat.fileExtension)")
+                state.suggestCreateDestination(first.deletingLastPathComponent().appendingPathComponent("\(base).\(state.createFormat.fileExtension)"))
             }
         }
     }
@@ -502,6 +502,8 @@ struct CreateImageView: View {
         panel.directoryURL = state.createDestURL.deletingLastPathComponent()
         if panel.runModal() == .OK, let url = panel.url {
             state.createDestURL = url
+            // Le panneau vient de demander « Remplacer ? » si ce fichier existe.
+            state.confirmedReplacePath = FileSafety.exists(url) ? url.path : nil
         }
     }
 }

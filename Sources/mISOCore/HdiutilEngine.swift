@@ -231,7 +231,7 @@ public enum HdiutilEngine {
 
     /// Crée un `.ISO` hybride (ISO 9660 + Joliet + UDF) depuis un dossier.
     public static func makeHybridISO(sourceFolder: URL, outputURL: URL, volumeName: String) async throws {
-        try? FileManager.default.removeItem(at: outputURL)
+        try FileSafety.requireAbsent(outputURL)
         let args = [
             "makehybrid",
             "-iso", "-joliet", "-udf",
@@ -256,8 +256,8 @@ public enum HdiutilEngine {
         encryption: ImageEncryption,
         password: String
     ) async throws {
-        try? FileManager.default.removeItem(at: outputURL)
-        var args = ["create", "-ov", "-volname", volumeName.isEmpty ? "MISO_DISC" : volumeName, "-format", hdiutilFormat]
+        try FileSafety.requireAbsent(outputURL)
+        var args = ["create", "-volname", volumeName.isEmpty ? "MISO_DISC" : volumeName, "-format", hdiutilFormat]
         if let sourceFolder {
             args.append(contentsOf: ["-srcfolder", sourceFolder.path])
         } else if let blankSizeMB {
@@ -290,8 +290,8 @@ public enum HdiutilEngine {
 
     /// Convertit une image compatible `hdiutil` vers un format cible (`UDTO`, `ULFO`, `UDZO`, `UDRW`).
     public static func convert(sourceURL: URL, outputURL: URL, hdiutilFormat: String) async throws {
-        try? FileManager.default.removeItem(at: outputURL)
-        let args = ["convert", sourceURL.path, "-format", hdiutilFormat, "-ov", "-o", outputURL.path]
+        try FileSafety.requireAbsent(outputURL)
+        let args = ["convert", sourceURL.path, "-format", hdiutilFormat, "-o", outputURL.path]
         let res = try await ShellRunner.run(hdiutil, arguments: args)
         if res.status != 0 {
             throw MISOError.commandFailed("hdiutil convert", res.combinedOutput)

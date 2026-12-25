@@ -93,7 +93,9 @@ public actor MountManager {
         case .opticalDecoderToISO:
             let cachedISO = cacheFileURL(for: standardized, ext: "iso")
             if !FileManager.default.fileExists(atPath: cachedISO.path) {
-                try await decodeOptical(sourceURL: standardized, format: format, outputISOURL: cachedISO, audioDir: nil, progress: progress)
+                try await FileSafety.write(to: [cachedISO], protecting: [standardized]) { staged in
+                    try await decodeOptical(sourceURL: standardized, format: format, outputISOURL: staged[0], audioDir: nil, progress: progress)
+                }
             }
             backingMap[standardized.path] = cachedISO.path
             let vol = try await HdiutilEngine.attach(url: cachedISO, readOnly: true, password: nil)
@@ -102,20 +104,22 @@ public actor MountManager {
         case .qemuImgToRaw:
             let cachedRaw = cacheFileURL(for: standardized, ext: "img")
             if !FileManager.default.fileExists(atPath: cachedRaw.path) {
-                try await ExternalTools.qemuConvert(sourceURL: standardized, outputURL: cachedRaw, targetFormat: "raw")
+                try await FileSafety.write(to: [cachedRaw], protecting: [standardized]) { staged in
+                    try await ExternalTools.qemuConvert(sourceURL: standardized, outputURL: staged[0], targetFormat: "raw")
+                }
             }
             backingMap[standardized.path] = cachedRaw.path
             let vol = try await HdiutilEngine.attach(url: cachedRaw, readOnly: readOnly, password: nil)
             return (vol, cachedRaw.path)
 
         case .chdmanToISO:
-            let tempCue = cacheFileURL(for: standardized, ext: "cue")
             let cachedISO = cacheFileURL(for: standardized, ext: "iso")
             if !FileManager.default.fileExists(atPath: cachedISO.path) {
-                try await ExternalTools.chdExtract(sourceURL: standardized, outputCueURL: tempCue)
-                _ = try OpticalDecoders.decodeCueOrBinToISO(sourceURL: tempCue, outputISOURL: cachedISO, progress: progress)
-                try? FileManager.default.removeItem(at: tempCue)
-                try? FileManager.default.removeItem(at: tempCue.deletingPathExtension().appendingPathExtension("bin"))
+                try await FileSafety.write(to: [cachedISO], protecting: [standardized]) { staged in
+                    let tempCue = staged[0].deletingPathExtension().appendingPathExtension("cue")
+                    try await ExternalTools.chdExtract(sourceURL: standardized, outputCueURL: tempCue)
+                    _ = try OpticalDecoders.decodeCueOrBinToISO(sourceURL: tempCue, outputISOURL: staged[0], progress: progress)
+                }
             }
             backingMap[standardized.path] = cachedISO.path
             let vol = try await HdiutilEngine.attach(url: cachedISO, readOnly: true, password: nil)
@@ -176,81 +180,88 @@ public actor MountManager {
         }
 
         progress?(0.2)
-        let dest = options.destinationURL
-        try FileManager.default.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let targets = Self.createOutputs(format: options.outputFormat, destination: options.destinationURL)
+        let dest = targets[0]
+        try await FileSafety.write(
+            to: targets,
+            replaceExisting: options.replaceExisting,
+            protecting: Self.createSources(options)
+        ) { staged in
+            let output = staged[0]
 
-        switch options.outputFormat {
-        case .iso:
-            if let sourceFolder {
-                try await HdiutilEngine.makeHybridISO(sourceFolder: sourceFolder, outputURL: dest, volumeName: options.volumeName)
-            } else {
-                // ISO vierge via dossier vide temporaire
-                let empty = FileManager.default.temporaryDirectory.appendingPathComponent("miso-empty-\(UUID().uuidString)", isDirectory: true)
-                try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
-                defer { try? FileManager.default.removeItem(at: empty) }
-                try await HdiutilEngine.makeHybridISO(sourceFolder: empty, outputURL: dest, volumeName: options.volumeName)
+            switch options.outputFormat {
+            case .iso:
+                if let sourceFolder {
+                    try await HdiutilEngine.makeHybridISO(sourceFolder: sourceFolder, outputURL: output, volumeName: options.volumeName)
+                } else {
+                    // ISO vierge via dossier vide temporaire
+                    let empty = FileManager.default.temporaryDirectory.appendingPathComponent("miso-empty-\(UUID().uuidString)", isDirectory: true)
+                    try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
+                    defer { try? FileManager.default.removeItem(at: empty) }
+                    try await HdiutilEngine.makeHybridISO(sourceFolder: empty, outputURL: output, volumeName: options.volumeName)
+                }
+
+            case .dmg:
+                try await HdiutilEngine.createImage(
+                    sourceFolder: sourceFolder,
+                    blankSizeMB: sourceFolder == nil ? options.blankSizeMB : nil,
+                    outputURL: output,
+                    volumeName: options.volumeName,
+                    hdiutilFormat: options.compression.rawValue,
+                    fileSystem: options.fileSystem.hdiutilFS,
+                    encryption: options.encryption,
+                    password: options.password
+                )
+
+            case .cdr:
+                try await HdiutilEngine.createImage(
+                    sourceFolder: sourceFolder,
+                    blankSizeMB: sourceFolder == nil ? options.blankSizeMB : nil,
+                    outputURL: output,
+                    volumeName: options.volumeName,
+                    hdiutilFormat: "UDTO",
+                    fileSystem: options.fileSystem.hdiutilFS,
+                    encryption: .none,
+                    password: ""
+                )
+
+            case .img:
+                try await HdiutilEngine.createImage(
+                    sourceFolder: sourceFolder,
+                    blankSizeMB: sourceFolder == nil ? options.blankSizeMB : nil,
+                    outputURL: output,
+                    volumeName: options.volumeName,
+                    hdiutilFormat: "UDTO",
+                    fileSystem: options.fileSystem.hdiutilFS,
+                    encryption: .none,
+                    password: ""
+                )
+
+            case .sparse:
+                try await HdiutilEngine.createImage(
+                    sourceFolder: sourceFolder,
+                    blankSizeMB: sourceFolder == nil ? options.blankSizeMB : nil,
+                    outputURL: output,
+                    volumeName: options.volumeName,
+                    hdiutilFormat: "UDSP",
+                    fileSystem: options.fileSystem.hdiutilFS,
+                    encryption: options.encryption,
+                    password: options.password
+                )
+
+            case .cueBin:
+                let tmpISO = FileManager.default.temporaryDirectory.appendingPathComponent("miso-cue-\(UUID().uuidString).iso")
+                defer { try? FileManager.default.removeItem(at: tmpISO) }
+                if let sourceFolder {
+                    try await HdiutilEngine.makeHybridISO(sourceFolder: sourceFolder, outputURL: tmpISO, volumeName: options.volumeName)
+                } else {
+                    let empty = FileManager.default.temporaryDirectory.appendingPathComponent("miso-empty-\(UUID().uuidString)", isDirectory: true)
+                    try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
+                    defer { try? FileManager.default.removeItem(at: empty) }
+                    try await HdiutilEngine.makeHybridISO(sourceFolder: empty, outputURL: tmpISO, volumeName: options.volumeName)
+                }
+                try OpticalDecoders.createCueBin(fromISO: tmpISO, outputCueURL: output)
             }
-
-        case .dmg:
-            try await HdiutilEngine.createImage(
-                sourceFolder: sourceFolder,
-                blankSizeMB: sourceFolder == nil ? options.blankSizeMB : nil,
-                outputURL: dest,
-                volumeName: options.volumeName,
-                hdiutilFormat: options.compression.rawValue,
-                fileSystem: options.fileSystem.hdiutilFS,
-                encryption: options.encryption,
-                password: options.password
-            )
-
-        case .cdr:
-            try await HdiutilEngine.createImage(
-                sourceFolder: sourceFolder,
-                blankSizeMB: sourceFolder == nil ? options.blankSizeMB : nil,
-                outputURL: dest,
-                volumeName: options.volumeName,
-                hdiutilFormat: "UDTO",
-                fileSystem: options.fileSystem.hdiutilFS,
-                encryption: .none,
-                password: ""
-            )
-
-        case .img:
-            try await HdiutilEngine.createImage(
-                sourceFolder: sourceFolder,
-                blankSizeMB: sourceFolder == nil ? options.blankSizeMB : nil,
-                outputURL: dest,
-                volumeName: options.volumeName,
-                hdiutilFormat: "UDTO",
-                fileSystem: options.fileSystem.hdiutilFS,
-                encryption: .none,
-                password: ""
-            )
-
-        case .sparse:
-            try await HdiutilEngine.createImage(
-                sourceFolder: sourceFolder,
-                blankSizeMB: sourceFolder == nil ? options.blankSizeMB : nil,
-                outputURL: dest,
-                volumeName: options.volumeName,
-                hdiutilFormat: "UDSP",
-                fileSystem: options.fileSystem.hdiutilFS,
-                encryption: options.encryption,
-                password: options.password
-            )
-
-        case .cueBin:
-            let tmpISO = FileManager.default.temporaryDirectory.appendingPathComponent("miso-cue-\(UUID().uuidString).iso")
-            defer { try? FileManager.default.removeItem(at: tmpISO) }
-            if let sourceFolder {
-                try await HdiutilEngine.makeHybridISO(sourceFolder: sourceFolder, outputURL: tmpISO, volumeName: options.volumeName)
-            } else {
-                let empty = FileManager.default.temporaryDirectory.appendingPathComponent("miso-empty-\(UUID().uuidString)", isDirectory: true)
-                try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
-                defer { try? FileManager.default.removeItem(at: empty) }
-                try await HdiutilEngine.makeHybridISO(sourceFolder: empty, outputURL: tmpISO, volumeName: options.volumeName)
-            }
-            try OpticalDecoders.createCueBin(fromISO: tmpISO, outputCueURL: dest)
         }
 
         progress?(0.85)
@@ -260,6 +271,22 @@ public actor MountManager {
         }
         progress?(1.0)
         return item
+    }
+
+    /// Fichiers que la création va écrire (une paire pour .CUE/.BIN).
+    public static func createOutputs(format: CreateOutputFormat, destination: URL) -> [URL] {
+        guard format == .cueBin else { return [destination] }
+        let cue = destination.pathExtension.lowercased() == "cue" ? destination : destination.appendingPathExtension("cue")
+        return [cue, cue.deletingPathExtension().appendingPathExtension("bin")]
+    }
+
+    /// Fichiers et dossiers lus par la création.
+    public static func createSources(_ options: CreateImageOptions) -> [URL] {
+        switch options.sourceMode {
+        case .files: return options.sourceURLs.flatMap(FileSafety.sourceFiles(for:))
+        case .volume: return options.sourceVolumePath.isEmpty ? [] : [URL(fileURLWithPath: options.sourceVolumePath)]
+        case .blank: return []
+        }
     }
 
     // MARK: - Conversion & Extraction
@@ -279,89 +306,108 @@ public actor MountManager {
             throw MISOError.unsupportedFormat(standardized.pathExtension.uppercased())
         }
 
-        try FileManager.default.createDirectory(at: destinationDir, withIntermediateDirectories: true)
+        // Jamais d'écrasement : « nom 2 », « nom 3 »… si le nom est pris (la source comprise).
         let baseName = standardized.deletingPathExtension().lastPathComponent
-        let outputURL = destinationDir.appendingPathComponent("\(baseName).\(targetFormat.fileExtension)")
-
-        // Étape intermédiaire si la source est un format optique propriétaire ou CHD
-        var intermediateURL: URL?
-        defer {
-            if let intermediateURL { try? FileManager.default.removeItem(at: intermediateURL) }
+        let preferred = destinationDir.appendingPathComponent("\(baseName).\(targetFormat.fileExtension)")
+        let wantsAudio = extractAudioTracks && targetFormat == .iso && (srcFormat == .cue || srcFormat == .bin)
+        func outputs(_ url: URL) -> [URL] {
+            guard wantsAudio else { return [url] }
+            let audio = url.deletingPathExtension().lastPathComponent + "-Audio"
+            return [url, destinationDir.appendingPathComponent(audio, isDirectory: true)]
         }
+        let outputURL = FileSafety.freeURL(preferred, outputs: outputs)
+
+        let written = try await FileSafety.write(to: outputs(outputURL), protecting: FileSafety.sourceFiles(for: standardized)) { staged in
+            try await performConversion(
+                source: standardized,
+                format: srcFormat,
+                target: targetFormat,
+                output: staged[0],
+                audioDir: wantsAudio ? staged[1] : nil,
+                progress: progress
+            )
+            // Un dossier audio resté vide n'est pas gardé.
+            if wantsAudio, (try? FileManager.default.contentsOfDirectory(atPath: staged[1].path))?.isEmpty == true {
+                try FileManager.default.removeItem(at: staged[1])
+            }
+        }
+        progress?(1.0)
+        return written[0]
+    }
+
+    private func performConversion(
+        source: URL,
+        format: DiskImageFormat,
+        target: ConvertTargetFormat,
+        output: URL,
+        audioDir: URL?,
+        progress: (@Sendable (Double) -> Void)?
+    ) async throws {
+        // Étape intermédiaire si la source est un format optique propriétaire ou CHD
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("miso-conv-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: temp) }
 
         let workingSource: URL
-        switch srcFormat.mountBackend {
+        switch format.mountBackend {
         case .opticalDecoderToISO:
-            if targetFormat == .iso {
-                let audioDir = extractAudioTracks ? destinationDir.appendingPathComponent("\(baseName)-Audio", isDirectory: true) : nil
-                try await decodeOptical(sourceURL: standardized, format: srcFormat, outputISOURL: outputURL, audioDir: audioDir, progress: progress)
-                return outputURL
-            } else {
-                let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("miso-conv-\(UUID().uuidString).iso")
-                try await decodeOptical(sourceURL: standardized, format: srcFormat, outputISOURL: tmp, audioDir: nil) { p in
-                    progress?(p * 0.5)
-                }
-                intermediateURL = tmp
-                workingSource = tmp
+            if target == .iso {
+                try await decodeOptical(sourceURL: source, format: format, outputISOURL: output, audioDir: audioDir, progress: progress)
+                return
+            }
+            workingSource = temp.appendingPathComponent("source.iso")
+            try await decodeOptical(sourceURL: source, format: format, outputISOURL: workingSource, audioDir: nil) { p in
+                progress?(p * 0.5)
             }
 
         case .chdmanToISO:
-            let tmpCue = FileManager.default.temporaryDirectory.appendingPathComponent("miso-chd-\(UUID().uuidString).cue")
-            let tmpISO = FileManager.default.temporaryDirectory.appendingPathComponent("miso-chd-\(UUID().uuidString).iso")
-            try await ExternalTools.chdExtract(sourceURL: standardized, outputCueURL: tmpCue)
-            _ = try OpticalDecoders.decodeCueOrBinToISO(sourceURL: tmpCue, outputISOURL: targetFormat == .iso ? outputURL : tmpISO, progress: progress)
-            try? FileManager.default.removeItem(at: tmpCue)
-            try? FileManager.default.removeItem(at: tmpCue.deletingPathExtension().appendingPathExtension("bin"))
-            if targetFormat == .iso { return outputURL }
-            intermediateURL = tmpISO
-            workingSource = tmpISO
+            let cue = temp.appendingPathComponent("chd.cue")
+            try await ExternalTools.chdExtract(sourceURL: source, outputCueURL: cue)
+            let iso = target == .iso ? output : temp.appendingPathComponent("source.iso")
+            _ = try OpticalDecoders.decodeCueOrBinToISO(sourceURL: cue, outputISOURL: iso, progress: progress)
+            if target == .iso { return }
+            workingSource = iso
 
         case .qemuImgToRaw:
-            if targetFormat.requiresQemu || targetFormat == .img {
-                try await ExternalTools.qemuConvert(sourceURL: standardized, outputURL: outputURL, targetFormat: targetFormat == .img ? "raw" : targetFormat.rawValue)
-                progress?(1.0)
-                return outputURL
-            } else {
-                let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("miso-vm-\(UUID().uuidString).img")
-                try await ExternalTools.qemuConvert(sourceURL: standardized, outputURL: tmp, targetFormat: "raw")
-                intermediateURL = tmp
-                workingSource = tmp
+            if target.requiresQemu || target == .img {
+                try await ExternalTools.qemuConvert(sourceURL: source, outputURL: output, targetFormat: target == .img ? "raw" : target.rawValue)
+                return
             }
+            workingSource = temp.appendingPathComponent("source.img")
+            try await ExternalTools.qemuConvert(sourceURL: source, outputURL: workingSource, targetFormat: "raw")
 
         case .hdiutilNative:
-            workingSource = standardized
+            workingSource = source
         }
 
         // Conversion finale vers la cible
-        switch targetFormat {
-        case .iso:
-            try await HdiutilEngine.convert(sourceURL: workingSource, outputURL: outputURL, hdiutilFormat: "UDTO")
+        switch target {
+        case .iso, .cdr, .img:
+            try await HdiutilEngine.convert(sourceURL: workingSource, outputURL: output, hdiutilFormat: "UDTO")
         case .dmg:
-            try await HdiutilEngine.convert(sourceURL: workingSource, outputURL: outputURL, hdiutilFormat: "ULFO")
-        case .cdr, .img:
-            try await HdiutilEngine.convert(sourceURL: workingSource, outputURL: outputURL, hdiutilFormat: "UDTO")
+            try await HdiutilEngine.convert(sourceURL: workingSource, outputURL: output, hdiutilFormat: "ULFO")
         case .vhd, .qcow2:
-            try await ExternalTools.qemuConvert(sourceURL: workingSource, outputURL: outputURL, targetFormat: targetFormat.rawValue)
+            try await ExternalTools.qemuConvert(sourceURL: workingSource, outputURL: output, targetFormat: target.rawValue)
         }
-        progress?(1.0)
-        return outputURL
     }
 
     public func extract(sourceURL: URL, destinationDir: URL) async throws -> URL {
         let baseName = sourceURL.deletingPathExtension().lastPathComponent
-        let targetSubdir = destinationDir.appendingPathComponent(baseName, isDirectory: true)
+        // Toujours un dossier neuf : l'extraction ne réécrit aucun fichier existant.
+        let targetSubdir = FileSafety.freeURL(destinationDir.appendingPathComponent(baseName, isDirectory: true), isDirectory: true)
         let format = DiskImageFormat.detect(url: sourceURL)
 
-        // Si format optique propriétaire, on décode d'abord en ISO temporaire pour que 7zz/bsdtar puisse l'extraire
-        if let format, format.mountBackend == .opticalDecoderToISO {
-            let tmpISO = FileManager.default.temporaryDirectory.appendingPathComponent("miso-ext-\(UUID().uuidString).iso")
-            defer { try? FileManager.default.removeItem(at: tmpISO) }
-            try await decodeOptical(sourceURL: sourceURL, format: format, outputISOURL: tmpISO, audioDir: nil, progress: nil)
-            try await ExternalTools.extractContents(sourceURL: tmpISO, destinationDir: targetSubdir)
-            return targetSubdir
+        try await FileSafety.write(to: [targetSubdir], protecting: FileSafety.sourceFiles(for: sourceURL)) { staged in
+            // Si format optique propriétaire, on décode d'abord en ISO temporaire pour que 7zz/bsdtar puisse l'extraire
+            if let format, format.mountBackend == .opticalDecoderToISO {
+                let tmpISO = FileManager.default.temporaryDirectory.appendingPathComponent("miso-ext-\(UUID().uuidString).iso")
+                defer { try? FileManager.default.removeItem(at: tmpISO) }
+                try await decodeOptical(sourceURL: sourceURL, format: format, outputISOURL: tmpISO, audioDir: nil, progress: nil)
+                try await ExternalTools.extractContents(sourceURL: tmpISO, destinationDir: staged[0])
+            } else {
+                try await ExternalTools.extractContents(sourceURL: sourceURL, destinationDir: staged[0])
+            }
         }
-
-        try await ExternalTools.extractContents(sourceURL: sourceURL, destinationDir: targetSubdir)
         return targetSubdir
     }
 

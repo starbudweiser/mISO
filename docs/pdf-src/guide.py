@@ -71,7 +71,7 @@ d.add(title(C, ("Préréglages et options", "Presets and options")) +
              (["Disque brut", ".IMG"], ["Raw disk", ".IMG"])]) +
       text("Le chiffrement AES-128 ou AES-256 existe pour les .DMG et .SPARSE. La compression ne concerne que le .DMG. Trois cases règlent la suite : monter l'image, calculer son SHA-256, l'ajouter à la bibliothèque.",
            "AES-128 or AES-256 encryption is available for .DMG and .SPARSE. Compression applies to .DMG only. Three checkboxes decide what happens next: mount the image, compute its SHA-256, add it to the library.") +
-      note(("<b>Attention.</b> Un fichier qui porte déjà le nom choisi est remplacé sans confirmation.", "<b>Careful.</b> A file that already has the chosen name is replaced without asking.")) +
+      note(("Si un fichier porte déjà le nom choisi, mISO demande avant de le remplacer : garder les deux, remplacer ou annuler. Un fichier source n'est jamais remplacé.", "If a file already has the chosen name, mISO asks before replacing it: keep both, replace or cancel. A source file is never replaced.")) +
       note(("En 1.1.0, « Image vierge » ne fonctionne qu'en .ISO et .CUE/.BIN. Le choix « Système de fichiers » est sans effet sur une image créée depuis un dossier.",
             "In 1.1.0, “Blank Image” only works as .ISO or .CUE/.BIN. The “File System” choice has no effect on an image created from a folder.")), C)
 
@@ -93,8 +93,8 @@ d.add(title(V, ("Les trois opérations", "The three operations")) +
              ("Vérifier SHA-256", "Calcule l'empreinte. mISO ne la compare pas à une valeur de référence : faites-le vous-même.",
               "Verify SHA-256", "Computes the hash. mISO does not compare it with a reference value, so check it yourself."),
              ("Annuler", "La file s'arrête après l'image en cours.", "Cancel", "The queue stops after the current image.")]) +
-      note(("<b>Attention.</b> Ne convertissez jamais une image vers son propre format dans son dossier (.ISO vers .ISO, par exemple) : en 1.1.0, l'original est supprimé. Choisissez un autre dossier. Tout fichier de même nom à destination est remplacé.",
-            "<b>Careful.</b> Never convert an image to its own format in its own folder (.ISO to .ISO, for instance): in 1.1.0 the original gets deleted. Pick another folder. Any file with the same name at the destination is replaced.")) +
+      note(("La conversion et l'extraction ne remplacent aucun fichier. Si le nom est pris, y compris par l'image d'origine, mISO crée « nom 2 », « nom 3 » et ainsi de suite. Le résultat n'arrive à destination qu'une fois terminé sans erreur.",
+            "Converting and extracting never replace a file. If the name is taken, including by the original image, mISO creates “name 2”, “name 3” and so on. The result reaches the destination only once it has finished without error.")) +
       note(("Un .ISO tiré d'un .DMG garde le système de fichiers Mac : un PC ne le lira pas forcément.",
             "An .ISO made from a .DMG keeps the Mac file system, so a PC may not be able to read it.")), V)
 
